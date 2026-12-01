@@ -17,6 +17,7 @@ func Keep(x int) int { return x + 1 }
 //go:noinline
 func Dead() int { return 123456 }
 func main() { println(Keep(7)) }</code></pre>
+<p>В исходном варианте из <code>main</code> достижима <code>Keep</code>, и программа печатает 8. Если после <code>println(Keep(7))</code> добавить в <code>main</code> вызов <code>println(Dead())</code>, появится ребро <code>main → Dead</code>: обе функции станут достижимы. Программа напечатает сначала 8, затем 123456 на отдельной строке. Прежнее объяснение отсутствия <code>Dead</code> через недостижимость больше неприменимо.</p>
 <p class="lab-contract">Обычный пользователь, подготовленный личный стенд из главы 48; cwd <code>$LABROOT/projects/ch52</code>, входы приведены выше и поставлены в fixtures. Ожидается код 0 у каждой команды. При ненулевом коде остановитесь, сохраните stderr и исправьте указанный вход; прежний бинарник не считается результатом новой сборки.</p>
 <pre><code>cd "$LABROOT/projects/ch52" || exit 1
 go tool compile -p main -pack -o main.a main.go || exit 1
