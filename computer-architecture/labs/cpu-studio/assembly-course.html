@@ -12,7 +12,7 @@
 <p>Перед началом полезно понимать <a href="../../index.html#ca-03-numbers">двоичную и шестнадцатеричную запись чисел</a>, <a href="../../index.html#ca-04-bytes-text-layout">байты и порядок байтов</a>, <a href="../../index.html#ca-05-registers-clock">регистры</a> и <a href="../../index.html#ca-06-memory-addresses">адреса памяти</a>. Команда, счётчик команд и последовательность выполнения разобраны в <a href="../../index.html#ca-01-computer-model">первой главе тома</a>. Для вызовов и возвратов пригодится <a href="../../index.html#ca-09-control-stack-abi">глава о переходах и стеке</a>.</p>
 <ul>
 <li><a href="#first-program">Свой процессор</a> — увидите, как 43 из регистра попадает в память по адресу <code>0x80</code>. Сначала откройте <a href="index.html">конструктор с первой программой</a> и выполните её по шагам.</li>
-<li><a href="#rv32-control">RV32I</a> — проследите изменение регистра и запись в память, а затем цикл и вызов. Сначала откройте <a href="rv32.html#first-run">готовый первый шаг</a>: при <code>x6=42</code> выполните ADDI и увидите 43.</li>
+<li><a href="rv32.html#first-run">Первый шаг в RV32I</a> — выполните <code>ADDI</code> и увидите, как <code>x6</code> меняется с 42 на 43. Затем можно разобрать <a href="#rv32-control">запись в память, цикл и вызов</a>.</li>
 <li><a href="#x86">Linux x86-64 и NASM</a> — соберёте и запустите программу, которая выводит 43. Сначала сохраните <a href="examples/counter-nasm.asm">исходник NASM</a>, затем выполните команды сборки в разделе. Нужны Linux x86-64, NASM и <code>ld</code>; проходить RV32I не требуется.</li>
 </ul>
 <p>Из <a href="../../index.html">тома</a> можно открыть конструктор по ссылке в маршруте чтения, а модель RV32I — из примеров глав. Из конструктора ссылка «Подкниги ассемблера» возвращает к этому выбору. Тренажёры дополняют книгу и не обязательны для её чтения.</p>
@@ -35,12 +35,13 @@ start:
 <figure aria-label="Путь числа из регистра в память">
 <div class="table-wrap"><table><thead><tr><th scope="col">После команды</th><th scope="col">R0</th><th scope="col">Байты с 0x80</th></tr></thead><tbody>
 <tr><th scope="row"><code>LDI R0, 42</code></th><td><code>0x2A</code></td><td><code>00 00 00 00</code></td></tr>
+<tr><th scope="row"><code>LDI R1, 0x80</code></th><td><code>0x2A</code></td><td><code>00 00 00 00</code></td></tr>
 <tr><th scope="row"><code>ADDI R0, 1</code></th><td><code>0x2B</code></td><td><code>00 00 00 00</code></td></tr>
 <tr><th scope="row"><code>ST R0, [R1]</code></th><td><code>0x2B</code></td><td><code>2B 00 00 00</code></td></tr>
 </tbody></table></div>
 <figcaption>ADDI меняет регистр. Следующая команда ST копирует его 32 бита в память. Младший байт 2B оказывается по меньшему адресу 0x80.</figcaption>
 </figure>
-<p><a href="index.html">Открыть пример 42 → 43 в IDE</a>. Страница открывается с этой программой и памятью на адресе 0x80. Выполните «Шаг» три раза и сравните R0 с памятью. Четвёртым шагом сделайте запись, пятым остановите программу. Здесь используется учебный набор команд конструктора.</p>
+<details class="companion-practice"><summary>Дополнительная практика в IDE</summary><p><a href="index.html">Открыть пример 42 → 43 в IDE</a>. Страница открывается с этой программой и памятью на адресе 0x80. Выполните «Шаг» три раза и сравните R0 с памятью. Четвёртым шагом сделайте запись, пятым остановите программу. Здесь используется учебный набор команд конструктора.</p></details>
 <details><summary>Проверка. Как изменится память, если заменить начальные 42 на 255?</summary><p>После новой сборки ADDI оставит в R0 число 256, то есть 0x00000100. После ST четыре байта по адресам 0x80–0x83 будут <code>00 01 00 00</code>.</p></details>
 <h3 id="byte-word-exercise">Один байт внутри слова</h3>
 <p>В первой программе <code>ST</code> записала четыре байта. Теперь изменим один байт и прочитаем изменённое слово целиком. В 32-битной конфигурации директива <code>.word 0x12345678</code> размещает байты <code>78 56 34 12</code> по адресам от <code>0x80</code> до <code>0x83</code>. Младший байт слова находится по адресу <code>0x80</code>.</p>
@@ -2221,8 +2222,7 @@ for (const [name, { machine }] of Object.entries({ A: a, B: b })) {
 </section>
 <section id="x86-first-register">
 <h2>Как INC меняет EAX и куда ведёт JNZ</h2>
-<p>В <a href="../../index.html#ca-01-computer-model">первом примере RV32I</a> команда <code>addi x6, x6, 1</code> меняет 42 в регистре <code>x6</code> на 43. Выходные байты по адресу <code>0x2200</code> в этот момент ещё нулевые. Следующая команда <code>sw</code> записывает туда <code>2B 00 00 00</code>. <a href="rv32.html">Откройте учебную модель RV32I в браузере</a> и нажмите «Шаг» три раза, чтобы увидеть 43 в <code>x6</code>. На четвёртом шаге изменится память.</p>
-<p>В опыте ниже единицу прибавляет <code>inc eax</code>. <code>EAX</code> — младшие 32 бита регистра <code>RAX</code>. <code>INC</code> записывает сумму обратно в <code>EAX</code> и устанавливает флаг нуля <code>ZF</code> по результату. Сразу после неё команда <code>jnz finish</code> читает этот флаг. При <code>ZF=0</code> следующая инструкция находится по метке <code>finish</code>, а при <code>ZF=1</code> процессор продолжает со строки <code>mov edi, 0</code>.</p>
+<p>Команда <code>inc eax</code> прибавляет единицу к <code>EAX</code>. <code>EAX</code> — младшие 32 бита регистра <code>RAX</code>. <code>INC</code> записывает сумму обратно в <code>EAX</code> и устанавливает флаг нуля <code>ZF</code> по результату. Сразу после неё команда <code>jnz finish</code> читает этот флаг. При <code>ZF=0</code> следующая инструкция находится по метке <code>finish</code>, а при <code>ZF=1</code> процессор продолжает со строки <code>mov edi, 0</code>.</p>
 <p>Сохраните код как <code>first-register.asm</code>. Этот опыт выполняется на Linux x86-64. Чтобы увидеть выбранную ветвь, программа передаёт Linux код завершения из <code>EDI</code>. В начале там 1, а строка, которую переход может пропустить, меняет его на 0. Инструкции под меткой <code>finish</code> завершают процесс.</p>
 <pre><code>global _start
 section .text
@@ -2247,6 +2247,7 @@ done</code></pre>
 <li><strong>Вход 42.</strong> После <code>INC</code> в <code>EAX</code> находится 43 и <code>ZF=0</code>. <code>JNZ</code> переходит к <code>finish</code>, поэтому код завершения равен 1.</li>
 <li><strong>Вход <code>0xffffffff</code>.</strong> Сумма <code>0x100000000</code> занимает 33 бита. В <code>EAX</code> остаются младшие 32 бита, то есть ноль, и <code>ZF=1</code>. После <code>JNZ</code> выполняется <code>mov edi, 0</code>, поэтому код завершения равен 0.</li>
 </ul>
+<p>Для сравнения можно выполнить <a href="rv32.html#first-run">одно сложение в модели RV32I</a>. Команда <code>ADDI</code> прибавит единицу к <code>x6</code>, и в регистре появится 43.</p>
 <p>В следующих двух исходниках начальное число лежит в <code>EDI</code>. Прибавление единицы снова даёт 43, а подпрограмма превращает это число в текст для вывода.</p>
 </section>
 <section id="x86"><h2>NASM и FASM для Linux x86-64</h2>
@@ -2288,18 +2289,31 @@ triple_plus_two:
     lea eax, [rdi + rdi*2 + 2]
     ret
 </code></pre>
-<figure>
-<div class="table-wrap">
-<table>
-<thead><tr><th scope="col">Момент</th><th scope="col">RIP и RSP</th><th scope="col">Адрес возврата</th></tr></thead>
-<tbody>
-<tr><th scope="row">До CALL</th><td><code>call_site</code><br><code>RSP = S</code></td><td>Адрес следующей инструкции. CALL ещё не записал его в стек.</td></tr>
-<tr><th scope="row">В функции</th><td>Вход функции<br><code>RSP = S − 8</code></td><td>Восемь байтов по <code>[RSP]</code>.</td></tr>
-<tr><th scope="row">После RET</th><td><code>resume</code><br><code>RSP = S</code></td><td>Уже в <code>RIP</code>.</td></tr>
-</tbody>
-</table>
-</div>
-<figcaption><code>S</code> обозначает значение <code>RSP</code> перед вызовом. <code>LEA</code> вычисляет результат в <code>EAX</code> и оставляет стек прежним, поэтому перед <code>RET</code> на его вершине всё ещё адрес возврата.</figcaption>
+<figure style="margin:1.4em 0;color:var(--text,currentColor);break-inside:avoid">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 550" style="display:block;width:100%;max-width:390px;height:auto;margin:auto" role="img" aria-labelledby="x86-call-figure-title x86-call-figure-desc">
+<title id="x86-call-figure-title">Как CALL и RET используют стек</title>
+<desc id="x86-call-figure-desc">До CALL RIP указывает на call_site 0x401005, RSP равен S. CALL уменьшает RSP на восемь и записывает по новому RSP, то есть по адресу S минус 8, байты 0A 10 40 00 00 00 00 00: это адрес продолжения 0x40100A. RIP указывает на вход triple_plus_two. RET читает этот адрес из ячейки в RIP и увеличивает RSP до S. Ячейка сохраняет байты до их возможной перезаписи.</desc>
+<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<rect x="8" y="8" width="324" height="100" rx="6"/><rect x="8" y="145" width="324" height="190" rx="6"/><rect x="8" y="378" width="324" height="163" rx="6"/>
+<rect x="20" y="242" width="107" height="56" rx="4"/><rect x="162" y="242" width="159" height="56" rx="4"/>
+<path d="M128 270 H155 M149 265 L156 270 L149 275"/>
+<rect x="20" y="440" width="146" height="56" rx="4"/><rect x="206" y="440" width="115" height="56" rx="4"/>
+<path d="M167 468 H199 M193 463 L200 468 L193 473"/>
+</g>
+<g fill="currentColor" font-family="sans-serif" font-size="14">
+<text x="20" y="31" font-weight="bold">1. До CALL</text><text x="20" y="57">RIP: call_site · 0x401005</text><text x="20" y="82">RSP = S</text>
+<text x="20" y="130">CALL: RSP уменьшается на 8</text>
+<text x="20" y="169" font-weight="bold">2. На входе функции</text><text x="20" y="194">RIP: triple_plus_two · 0x401013</text><text x="20" y="219">CALL сохранил адрес продолжения:</text>
+<text x="28" y="264">RSP = S − 8</text><text x="28" y="286">указывает →</text>
+<text x="170" y="261">[S − 8] = [RSP]</text><text x="170" y="281" font-family="monospace" font-size="12">0A 10 40 00</text><text x="170" y="295" font-family="monospace" font-size="12">00 00 00 00</text>
+<text x="20" y="321" font-size="13">Байты: от младшего адреса к старшему.</text>
+<text x="20" y="359">RET: читает адрес и увеличивает RSP на 8</text>
+<text x="20" y="402" font-weight="bold">3. После RET</text><text x="20" y="426">RSP = S</text>
+<text x="28" y="460" font-size="13">Ячейка содержит:</text><text x="28" y="483">0x40100A</text>
+<text x="214" y="462">RIP =</text><text x="214" y="483">0x40100A</text>
+<text x="20" y="520" font-size="13">Байты остаются до перезаписи.</text>
+</g></svg>
+<figcaption><code>S</code> — значение <code>RSP</code> до вызова. CALL сохраняет адрес продолжения в стеке; RET читает его в <code>RIP</code> и возвращает указатель к <code>S</code>. Адреса соответствуют сборке с <code>ld -Ttext=0x401000</code>, приведённой ниже.</figcaption>
 </figure>
 <p>Для целочисленной функции такого вида System V AMD64 передаёт первый аргумент через <code>RDI</code> и возвращает целочисленный результат через <code>RAX</code>. Здесь используются их младшие 32 бита, <code>EDI</code> и <code>EAX</code>. На входе процесса <code>RSP</code> выровнен на 16 байт. До вызова он сохраняет это выравнивание, а при входе в функцию на 16 байт выровнено <code>RSP + 8</code>. Это правила ABI. Запись адреса при ближнем <code>CALL</code> и чтение при <code>RET</code> определяет процессор. Для завершения процесса <code>syscall</code> использует соглашение Linux с номером <code>60</code> в <code>EAX</code> и кодом в <code>EDI</code>.</p>
 <p>На Linux x86-64 соберите и запустите оба варианта. В примере с <code>ld</code> адрес секции кода задан явно, чтобы его было удобно сверять с дизассемблированием.</p>

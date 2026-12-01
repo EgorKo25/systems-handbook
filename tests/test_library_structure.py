@@ -169,7 +169,7 @@ class StructureTests(unittest.TestCase):
         self.assertIn('Go &lt;script&gt;bad&lt;/script&gt;', rendered)
         self.assertIn('Go <script>bad</script>', json.loads(Page(rendered).route)['books']['go']['title'])
 
-    def test_assembly_course_is_a_separate_link_next_to_the_architecture_card(self):
+    def test_assembly_course_is_a_separate_card_before_the_library_overview(self):
         slug = 'computer-architecture'
         architecture_href = slug+'/index.html'
         assembly_href = slug+'/labs/cpu-studio/assembly-course.html'
@@ -189,12 +189,11 @@ class StructureTests(unittest.TestCase):
         self.assertEqual(json.loads(page.route)['assembly_course'], assembly_href)
         self.assertRegex(
             rendered,
-            r'<div class="library-volume-links"><a class="volume" href="'+
-            architecture_href+r'".*?</a><section class="library-practice" aria-labelledby="library-assembly-title">'
-            r'<h4 id="library-assembly-title">Ассемблер</h4>'
+            r'<section class="library-practice" aria-labelledby="library-assembly-title">'
+            r'<h2 id="library-assembly-title">Ассемблер</h2>'
             r'<p>Выберите RV32I, Linux x86-64 и NASM или свой процессор\.</p>'
             r'<a class="library-practice-link" href="'+assembly_href+
-            r'">Выбрать маршрут ассемблера <span[^>]*>→</span></a></section></div>',
+            r'">Выбрать маршрут ассемблера <span[^>]*>→</span></a></section><aside class="library-overview"',
         )
 
         course.unlink()
