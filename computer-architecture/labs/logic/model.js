@@ -8,6 +8,7 @@
 }(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
   const SIZE=65536, ENTRY=0x1000, TRACE_LIMIT=1000;
+  const MAX_ATTEMPTS=Number.MAX_SAFE_INTEGER;
   const encoding = Object.freeze({ lui: 0x37, addi: 0x13, lw: 0x03, sw: 0x23, branch: 0x63, bne: 1, jal: 0x6f, jalr: 0x67, ebreak: 0x00100073 });
   const wordAccess = 2;
   const SOURCE = [
@@ -156,6 +157,12 @@
   function stop(s,cause,event){s.status='trap';s.trap={cause,pc:s.pc};event.kind='trap';event.cause=cause;event.pcAfter=s.pc;event.retiredAfter=s.retired;record(s,event);return event;}
   function step(s){
     if(s.status==='trap'||s.status==='breakpoint')return {kind:'viewer-stopped',cause:s.trap.cause,pcBefore:s.pc,pcAfter:s.pc,changed:false};
+    if(s.attempts===MAX_ATTEMPTS){
+      const cause='viewer-attempt-limit';
+      s.status='trap';
+      s.trap={cause,pc:s.pc};
+      return {kind:'viewer-stopped',cause,pcBefore:s.pc,pcAfter:s.pc,changed:false};
+    }
     s.attempts++;
     const event={kind:'instruction',pcBefore:s.pc,pcAfter:s.pc,retiredBefore:s.retired,registers:[],memory:[],word:null,bytes:[]};
     let d;
@@ -200,7 +207,7 @@
     const valid=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
     if(!valid(data.pc,0xffffffff)||!Array.isArray(data.regs)||data.regs.length!==32||!data.regs.every(n=>valid(n,0xffffffff))||data.regs[0]!==0)throw new Error('invalid-registers');
     if(!Array.isArray(data.memory)||data.memory.length!==SIZE||!data.memory.every(n=>valid(n,255)))throw new Error('invalid-memory');
-    if(!['ready','trap','breakpoint'].includes(data.status)||!valid(data.retired,1000000)||!valid(data.attempts,1000000)||data.attempts<data.retired)throw new Error('invalid-progress');
+    if(!['ready','trap','breakpoint'].includes(data.status)||!valid(data.retired,MAX_ATTEMPTS)||!valid(data.attempts,MAX_ATTEMPTS)||data.attempts<data.retired)throw new Error('invalid-progress');
     if(data.status!=='ready'&&(!data.trap||typeof data.trap.cause!=='string'||data.trap.pc!==data.pc))throw new Error('invalid-trap');
     if(data.status==='ready'&&data.trap!==null)throw new Error('invalid-ready-trap');
     if(data.status==='breakpoint'&&data.trap.cause!=='breakpoint')throw new Error('invalid-breakpoint');
@@ -214,7 +221,7 @@
       (!e.cause||typeof e.cause==='string');
     if(!Array.isArray(data.trace)||data.trace.length>TRACE_LIMIT||!data.trace.every(event))throw new Error('invalid-trace');
     const traceDropped=data.traceDropped===undefined?0:data.traceDropped;
-    if(!valid(traceDropped,1000000)||traceDropped+data.trace.length>data.attempts)throw new Error('invalid-trace-progress');
+    if(!valid(traceDropped,MAX_ATTEMPTS)||traceDropped>data.attempts-data.trace.length)throw new Error('invalid-trace-progress');
     return {...data,traceDropped,regs:Uint32Array.from(data.regs),memory:Uint8Array.from(data.memory),trace:JSON.parse(JSON.stringify(data.trace))};
   }
   function addBits(a,b,width=4){
