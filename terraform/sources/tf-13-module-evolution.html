@@ -1,6 +1,6 @@
 <header><h1>Sources, версии и миграция адресов модуля</h1><p>Обновление кода модуля и перенос уже управляемых экземпляров — связанные, но разные задачи. История migration становится частью совместимости.</p></header>
 <h2>Откуда пришёл код</h2>
-<p><code>source = "./modules/receipt"</code> использует каталог рядом с вызывающим модулем и версионируется вместе с ним. Registry module source имеет форму namespace/name/provider и может иметь <code>version</code> constraint. Git source с ref фиксирует revision; branch и tag могут двигаться по политике сервера, полный commit даёт более точный идентификатор кода. Путь subdirectory и query ref имеют свой синтаксис, который проверяют по официальным module sources, а не копируют из произвольного URL.</p>
+<p><code>source = "./modules/receipt"</code> использует каталог рядом с вызывающим модулем и версионируется вместе с ним. Registry module source имеет форму namespace/name/provider и может иметь <code>version</code> constraint. Git source с <code>ref</code> выбирает ветку, тег или commit. При повторном получении изменившаяся ветка или перемещённый тег могут указать на другой commit. Полный commit ID точнее задаёт идентичность кода, но его получение зависит от доступности объекта и способа клонирования. Путь subdirectory и query ref имеют свой синтаксис, который проверяют по официальным module sources, а не копируют из произвольного URL.</p>
 <pre><code>module "network" {
   source  = "example/network/platform"
   version = "~> 2.4.0"
