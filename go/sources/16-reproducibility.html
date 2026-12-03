@@ -33,12 +33,12 @@ go tool buildid first</code></pre>
 <p>Следующий ZIP — отдельный опыт структуры контейнера. Он нужен, если бинарник дополнительно упаковывается для доставки: одинаковая программа внутри двух архивов ещё не означает одинаковый архив.</p>
 <h3>Сборка в двух каталогах с пустыми кэшами</h3>
 <p>В той же сессии Bash создайте новый каталог внутри <code>$LAB</code>. В нём будут две копии сервиса и по два пустых каталога для каждой сборки. <code>touch -m</code> задаёт время изменения <code>main.go</code> в каждой копии, сохраняя содержимое файла. <code>stat</code> покажет две даты в UTC, 1 и 2 января 2020 года. Переходите к сборке после успешной подготовки.</p>
-<pre><code>REPRO=$(mktemp -d "$LAB/repro.XXXXXXXX")
-cp -R "$LAB/service" "$REPRO/repro-a"
-cp -R "$LAB/service" "$REPRO/repro-b"
-mkdir -p "$REPRO"/cache-{a,b}/{build,modules}
-touch -m -d '2020-01-01 UTC' "$REPRO/repro-a/cmd/handbook-service/main.go"
-touch -m -d '2020-01-02 UTC' "$REPRO/repro-b/cmd/handbook-service/main.go"
+<pre><code>REPRO=$(mktemp -d "$LAB/repro.XXXXXXXX") &amp;&amp;
+cp -R "$LAB/service" "$REPRO/repro-a" &amp;&amp;
+cp -R "$LAB/service" "$REPRO/repro-b" &amp;&amp;
+mkdir -p "$REPRO"/cache-{a,b}/{build,modules} &amp;&amp;
+touch -m -d '2020-01-01 UTC' "$REPRO/repro-a/cmd/handbook-service/main.go" &amp;&amp;
+touch -m -d '2020-01-02 UTC' "$REPRO/repro-b/cmd/handbook-service/main.go" &amp;&amp;
 TZ=UTC stat -c '%y %n' "$REPRO"/repro-{a,b}/cmd/handbook-service/main.go</code></pre>
 <p>Каждый блок в круглых скобках запускается в своей подоболочке. <code>go env</code> выводит пути, которые получит следующая команда <code>go build</code>: сначала каталог <code>build</code>, затем <code>modules</code>. <code>env.sh</code> по-прежнему задаёт версию Go, целевую платформу и автономный режим. Сервис использует стандартную библиотеку Go и обходится без загрузки внешних модулей.</p>
 <pre><code>(
@@ -47,7 +47,7 @@ TZ=UTC stat -c '%y %n' "$REPRO"/repro-{a,b}/cmd/handbook-service/main.go</code><
   go env GOCACHE GOMODCACHE &amp;&amp;
   go build -mod=readonly -trimpath -buildvcs=false \
     '-ldflags=-X main.Version=1.0.0' -o app ./cmd/handbook-service
-)
+) &amp;&amp;
 (
   cd "$REPRO/repro-b" &amp;&amp;
   export GOCACHE="$REPRO/cache-b/build" GOMODCACHE="$REPRO/cache-b/modules" &amp;&amp;
