@@ -21,9 +21,11 @@ fi</code></pre>
 <p>Если файл существует, сохраните его копию до продолжения. Выберите ещё не занятое имя для копии; команда ниже спросит перед заменой существующей копии:</p>
 <pre><code>sudo cp -ai /etc/apt/sources.list.d/docker.sources /etc/apt/sources.list.d/docker.sources.backup</code></pre>
 <p>Убедитесь, что копия сохранена. Блок с <code>tee</code> ниже перезапишет исходный файл. Если его действующая настройка отличается от предлагаемой, остановитесь и выясните назначение различий до замены.</p>
-<pre><code>sudo apt update
-sudo apt install ca-certificates curl
-sudo install -m 0755 -d /etc/apt/keyrings
+<pre><code>sudo apt update</code></pre>
+<p>Если APT сообщил об ошибке или не смог обновить часть списков, сначала устраните причину. После успешного обновления установите вспомогательные пакеты:</p>
+<pre><code>sudo apt install ca-certificates curl</code></pre>
+<p>Переходите к загрузке ключа после успешной установки этих пакетов:</p>
+<pre><code>sudo install -m 0755 -d /etc/apt/keyrings
 sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg   -o /etc/apt/keyrings/docker.asc
 sudo chmod a+r /etc/apt/keyrings/docker.asc</code></pre>
 <p><code>sudo</code> выполняет команду с административными полномочиями. Пакет <code>ca-certificates</code> даёт сертификаты доверенных центров для проверки HTTPS-соединений. <code>curl</code> загружает файл: <code>-f</code> сообщает об ошибочном HTTP-статусе, <code>-s</code> убирает индикатор передачи, <code>-S</code> оставляет сообщения об ошибках, <code>-L</code> следует перенаправлениям, <code>-o</code> задаёт путь результата. Успешный HTTPS-запрос защищает передачу к указанному сайту; он не делает произвольный найденный в интернете ключ доверенным.</p>
