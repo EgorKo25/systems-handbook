@@ -8,6 +8,7 @@
 }(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
   const SIZE=65536, ENTRY=0x1000, TRACE_LIMIT=1000;
+  const MAX_ATTEMPTS=Number.MAX_SAFE_INTEGER;
   const encoding = Object.freeze({ lui: 0x37, addi: 0x13, lw: 0x03, sw: 0x23, branch: 0x63, bne: 1, jal: 0x6f, jalr: 0x67, ebreak: 0x00100073 });
   const wordAccess = 2;
   const SOURCE = [
@@ -156,6 +157,12 @@
   function stop(s,cause,event){s.status='trap';s.trap={cause,pc:s.pc};event.kind='trap';event.cause=cause;event.pcAfter=s.pc;event.retiredAfter=s.retired;record(s,event);return event;}
   function step(s){
     if(s.status==='trap'||s.status==='breakpoint')return {kind:'viewer-stopped',cause:s.trap.cause,pcBefore:s.pc,pcAfter:s.pc,changed:false};
+    if(s.attempts===MAX_ATTEMPTS){
+      const cause='viewer-attempt-limit';
+      s.status='trap';
+      s.trap={cause,pc:s.pc};
+      return {kind:'viewer-stopped',cause,pcBefore:s.pc,pcAfter:s.pc,changed:false};
+    }
     s.attempts++;
     const event={kind:'instruction',pcBefore:s.pc,pcAfter:s.pc,retiredBefore:s.retired,registers:[],memory:[],word:null,bytes:[]};
     let d;
@@ -195,27 +202,83 @@
   }
   function run(s,limit=16){if(!Number.isInteger(limit)||limit<1||limit>1000)throw new Error('invalid-step-limit');const events=[];for(let i=0;i<limit&&s.status==='ready';i++)events.push(step(s));return events;}
   function snapshot(s){return {version:s.version,profile:s.profile,pc:s.pc,regs:Array.from(s.regs),memory:Array.from(s.memory),status:s.status,retired:s.retired,attempts:s.attempts,trap:s.trap,trace:s.trace,traceDropped:s.traceDropped};}
+  const valid=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
+  const uint32=n=>valid(n,0xffffffff);
+  const registerNumber=n=>valid(n,31);
+  const count=n=>valid(n,MAX_ATTEMPTS);
+  const causeText=value=>typeof value==='string'&&value.length<=64;
+  const fourBytes=value=>Array.isArray(value)&&value.length===4&&value.every(n=>valid(n,255));
+  const memoryAddress=n=>valid(n,SIZE-4);
+  const boolean=value=>typeof value==='boolean';
+
+  // Copy only the v1 model fields. Imported evidence is never executed or regenerated.
+  function restoreFields(value,required,optional={}){
+    if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('invalid-trace');
+    const result={};
+    for(const [key,read] of Object.entries(required)){
+      if(!Object.prototype.hasOwnProperty.call(value,key))throw new Error('invalid-trace');
+      result[key]=read(value[key]);
+    }
+    for(const [key,read] of Object.entries(optional)){
+      if(Object.prototype.hasOwnProperty.call(value,key))result[key]=read(value[key]);
+    }
+    return result;
+  }
+  function checked(test){
+    return value=>{
+      if(!test(value))throw new Error('invalid-trace');
+      return value;
+    };
+  }
+  function eventChanges(value,read){
+    // One modeled instruction changes at most one register or one RAM word.
+    if(!Array.isArray(value)||value.length>1)throw new Error('invalid-trace');
+    return value.map(read);
+  }
+  const wordField=checked(uint32), registerField=checked(registerNumber);
+  const addressField=checked(memoryAddress), countField=checked(count);
+  const flagField=checked(boolean);
+  const bytesField=value=>checked(fourBytes)(value).slice();
+  function restoreEvent(event){
+    return restoreFields(event,{
+      kind:checked(value=>value==='instruction'||value==='trap'),
+      pcBefore:wordField,pcAfter:wordField,
+      registers:value=>eventChanges(value,r=>restoreFields(r,{register:registerField,before:wordField,after:wordField})),
+      memory:value=>eventChanges(value,m=>restoreFields(m,{address:addressField,before:bytesField,after:bytesField},{value:wordField})),
+      word:checked(value=>value===null||uint32(value)),
+      bytes:value=>Array.isArray(value)&&value.length===0?[]:bytesField(value)
+    },{
+      retiredBefore:countField,retiredAfter:countField,cause:checked(causeText),
+      decoded:value=>restoreFields(value,{
+        word:wordField,opcode:checked(n=>valid(n,127)),
+        op:checked(op=>['LUI','ADDI','LW','SW','JAL','JALR','BNE','EBREAK'].includes(op)),
+        format:checked(format=>['U','I','S','J','B','SYSTEM'].includes(format)),
+        immediate:checked(n=>n===null||Number.isInteger(n)&&n>=-0x100000&&n<=0xffffffff)
+      },{
+        rd:registerField,funct3:checked(n=>valid(n,7)),rs1:registerField,rs2:registerField,
+        upper:checked(n=>valid(n,0xfffff))
+      }),
+      operands:value=>restoreFields(value,{},{rs1:wordField,rs2:wordField}),
+      read:value=>restoreFields(value,{address:addressField,bytes:bytesField,value:wordField}),
+      jump:value=>restoreFields(value,{target:wordField,link:wordField,register:registerField}),
+      branch:value=>restoreFields(value,{taken:flagField,target:wordField}),
+      discardedX0:flagField
+    });
+  }
   function restore(data){
     if(!data||data.version!==1||data.profile!=='M32-physical-RV32I-five')throw new Error('unsupported-snapshot');
-    const valid=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
-    if(!valid(data.pc,0xffffffff)||!Array.isArray(data.regs)||data.regs.length!==32||!data.regs.every(n=>valid(n,0xffffffff))||data.regs[0]!==0)throw new Error('invalid-registers');
-    if(!Array.isArray(data.memory)||data.memory.length!==SIZE||!data.memory.every(n=>valid(n,255)))throw new Error('invalid-memory');
-    if(!['ready','trap','breakpoint'].includes(data.status)||!valid(data.retired,1000000)||!valid(data.attempts,1000000)||data.attempts<data.retired)throw new Error('invalid-progress');
-    if(data.status!=='ready'&&(!data.trap||typeof data.trap.cause!=='string'||data.trap.pc!==data.pc))throw new Error('invalid-trap');
-    if(data.status==='ready'&&data.trap!==null)throw new Error('invalid-ready-trap');
-    if(data.status==='breakpoint'&&data.trap.cause!=='breakpoint')throw new Error('invalid-breakpoint');
-    // A trace is presentation evidence. Limit its size; never execute its text.
-    const bytes=a=>Array.isArray(a)&&a.length===4&&a.every(n=>valid(n,255));
-    const event=e=>e&&['instruction','trap'].includes(e.kind)&&valid(e.pcBefore,0xffffffff)&&valid(e.pcAfter,0xffffffff)&&
-      (e.word===null||valid(e.word,0xffffffff))&&Array.isArray(e.bytes)&&(e.bytes.length===0||bytes(e.bytes))&&
-      Array.isArray(e.registers)&&e.registers.every(r=>r&&valid(r.register,31)&&valid(r.before,0xffffffff)&&valid(r.after,0xffffffff))&&
-      Array.isArray(e.memory)&&e.memory.every(m=>m&&valid(m.address,SIZE-4)&&bytes(m.before)&&bytes(m.after))&&
-      (!e.read||(valid(e.read.address,SIZE-4)&&bytes(e.read.bytes)&&valid(e.read.value,0xffffffff)))&&
-      (!e.cause||typeof e.cause==='string');
-    if(!Array.isArray(data.trace)||data.trace.length>TRACE_LIMIT||!data.trace.every(event))throw new Error('invalid-trace');
-    const traceDropped=data.traceDropped===undefined?0:data.traceDropped;
-    if(!valid(traceDropped,1000000)||traceDropped+data.trace.length>data.attempts)throw new Error('invalid-trace-progress');
-    return {...data,traceDropped,regs:Uint32Array.from(data.regs),memory:Uint8Array.from(data.memory),trace:JSON.parse(JSON.stringify(data.trace))};
+    const {version,profile,pc,regs,memory,status,retired,attempts,trap,trace,traceDropped=0}=data;
+    if(!uint32(pc)||!Array.isArray(regs)||regs.length!==32||!regs.every(uint32)||regs[0]!==0)throw new Error('invalid-registers');
+    if(!Array.isArray(memory)||memory.length!==SIZE||!memory.every(n=>valid(n,255)))throw new Error('invalid-memory');
+    if(!['ready','trap','breakpoint'].includes(status)||!count(retired)||!count(attempts)||attempts<retired)throw new Error('invalid-progress');
+    if(status==='ready'&&trap!==null)throw new Error('invalid-ready-trap');
+    if(status!=='ready'&&(!trap||!causeText(trap.cause)||trap.pc!==pc))throw new Error('invalid-trap');
+    if(status==='breakpoint'&&trap.cause!=='breakpoint')throw new Error('invalid-breakpoint');
+    if(!Array.isArray(trace)||trace.length>TRACE_LIMIT)throw new Error('invalid-trace');
+    if(!count(traceDropped)||traceDropped>attempts-trace.length)throw new Error('invalid-trace-progress');
+    return {version,profile,pc,regs:Uint32Array.from(regs),memory:Uint8Array.from(memory),
+      status,retired,attempts,trap:trap===null?null:{cause:trap.cause,pc:trap.pc},
+      trace:trace.map(restoreEvent),traceDropped};
   }
   function addBits(a,b,width=4){
     if(!Number.isInteger(width)||width<1||width>16||!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0||a>=2**width||b>=2**width)throw new Error('invalid-adder-input');
