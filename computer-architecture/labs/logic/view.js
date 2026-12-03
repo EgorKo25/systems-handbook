@@ -1,7 +1,7 @@
 /* Browser-only view; pure instruction semantics live in model.js. */
 (function(){'use strict';
 const M=window.M32Logic,key='handbook-ca-logic-m32-v1';
-// Room for an indented v1 snapshot with 64 KiB of RAM and 1,000 trace events.
+// Accept older indented v1 files as well as compact downloads.
 const maxSnapshotBytes=2_000_000;
 const $=id=>document.getElementById(id);let state=M.create(),saved=false,storageError=false;
 try{const text=localStorage.getItem(key);if(text!==null){state=M.restore(JSON.parse(text));saved=true;}}catch(error){storageError=true;$('storage').textContent='Сохранение недоступно или старый JSON повреждён. Его не стирали. Step/Run и скачивание состояния заблокированы до явного начала заново или импорта своей исправной копии. Показаны исходные 42 только для чтения; это не восстановленный прогресс.';}
@@ -19,8 +19,8 @@ function render(){
 }
 $('step').onclick=()=>{if(storageError)return;M.step(state);persist();render();};$('run').onclick=()=>{if(storageError)return;M.run(state,16);persist();render();};
 $('reset').onclick=()=>{if(window.confirm('Явно заменить текущий прогресс исходным М32 с числом 42?')){state=M.create();storageError=false;persist();render();}};
-$('download').onclick=()=>{if(storageError)return;const blob=new Blob([JSON.stringify(M.snapshot(state),null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='m32-own-state.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
-$('upload').onchange=async()=>{const file=$('upload').files[0];if(!file)return;try{if(file.size>maxSnapshotBytes)throw new Error('файл больше 2 MB');const candidate=M.restore(JSON.parse(await file.text()));if(window.confirm('Заменить состояние проверенной собственной копией JSON?')){state=candidate;storageError=false;persist();render();}}catch(error){$('storage').textContent='Импорт отвергнут: '+error.message+'. Текущее состояние сохранено.';}$('upload').value='';};
+$('download').onclick=()=>{if(storageError)return;const blob=new Blob([JSON.stringify(M.snapshot(state))],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='m32-own-state.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$('upload').onchange=async()=>{const file=$('upload').files[0];if(!file)return;try{if(file.size>maxSnapshotBytes)throw new Error('файл больше 2 MB');const candidate=M.restore(JSON.parse(await file.text()));if(window.confirm('Заменить состояние проверенной копией JSON? Сохранятся поля М32, дополнительные поля будут отброшены.')){state=candidate;storageError=false;persist();render();}}catch(error){$('storage').textContent='Импорт отвергнут: '+error.message+'. Текущее состояние сохранено.';}$('upload').value='';};
 $('print').onclick=()=>window.print();
 for(const r of M.addBits(7,1,4).rows)cells($('adder'),[r.bit,r.a,r.b,r.carryIn,r.sum,r.carryOut]);
 if(!storageError)$('storage').textContent=saved?'Продолжено ранее сохранённое состояние; сброс не выполнялся.':'Новая сессия: исходный М32. Первый переход сохранит прогресс; JSON можно скачать сейчас.';
