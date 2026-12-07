@@ -1,0 +1,44 @@
+<header><h1>62. Таймеры и сроки отмены в Go</h1><p>Ожидание срока может завершиться двумя способами. Таймер передаёт отметку времени через свой канал, а контекст закрывает канал отмены. От этого зависит, что получит ожидающая горутина и где искать причину её пробуждения.</p></header>
+
+<p>В <a href="#60-go-scheduler-section-2">примере с планировщиком</a> получатель ждал, пока другая горутина отправит число. Теперь условием пробуждения служит время. В первой задаче предстоит перенести срок, пока никто не прочитал канал таймера. Во второй нужно определить причину отмены по закрытию <code>Done</code> и результату <code>Err()</code>. Обе задачи используют Go 1.27.3.</p>
+
+<h2 id="go62-stop-reset-exercise">Остановить таймер и назначить новый срок</h2>
+<p>Программа создаёт <code>time.NewTimer(time.Hour)</code> и до второго часа не читает его канал <code>C</code>. Старая отметка уже позади. Определите, что вернут два последовательных вызова <code>Stop</code> и сможет ли <code>select</code> сразу прочитать <code>C</code>. В отдельном запуске вместо остановки программа вызывает <code>Reset(3 * time.Hour)</code> на втором часу. Назовите отметку, которую получит читатель, и результат повторного <code>Reset(time.Hour)</code> после этого чтения.</p>
+<p>В Go 1.27.3 <code>Stop</code> оставляет канал открытым, а чтение после его возврата не получит старую отметку. <code>Reset</code> начинает новый отсчёт. Его bool сообщает, был ли таймер активен до вызова. Даже результат <code>false</code> после уже полученной отметки назначает новый срок. Внутри runtime изменение номера настройки таймера отменяет подготовленную отправку со старым номером. Уже прочитанная отметка остаётся у получателя. <a href="https://pkg.go.dev/time@go1.27.3#Timer">Контракт Timer</a> · <a href="https://github.com/golang/go/blob/go1.27.3/src/runtime/time.go">Остановка, перенастройка и отправка в runtime</a>.</p>
+<p>Откройте <a href="labs/runtime-timers/cmd/timercheck/timer_test.go">timer_test.go</a>. Часы каждой группы <code>synctest.Test</code> продвигаются, когда её горутины заблокированы и могут продолжить только после событий внутри группы. Чтение отдельного <code>time.After(2 * time.Hour)</code> доводит часы до второй отметки. Исследуемый канал в этот момент ещё никто не читал.</p>
+<p>Из корня распакованной копии книги запустите команды ниже. Нужен Go 1.27.3 для Linux/amd64, доступный как <code>go</code>, и право создать каталог опыта во временном каталоге. В нём появятся каталоги кэша и временных файлов сборки.</p>
+<pre><code>(
+  set -e
+  cd go/labs/runtime-timers
+  lab=$(mktemp -d)
+  mkdir "$lab/cache" "$lab/tmp"
+  export GOCACHE="$lab/cache" TMPDIR="$lab/tmp" GOTMPDIR="$lab/tmp"
+  export GOENV=off GOWORK=off GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off
+  export CGO_ENABLED=0 GOAMD64=v1 GOFLAGS= GODEBUG=
+  go version
+  go test -count=1 -timeout=10s -v ./cmd/timercheck/timer_test.go
+)</code></pre>
+<p>Сверьте прогноз с выводом <code>TestStop</code> и <code>TestReset</code>. В первом тесте получаются <code>true</code>, <code>false</code> и ветка <code>default</code> у <code>select</code>. Если бы <code>C</code> закрылся или сохранил старое значение, сработала бы ветка чтения. Во втором тесте первый <code>Reset</code> возвращает <code>true</code>, а чтение даёт отметку 5 ч. Вызов <code>Reset</code> после этого чтения возвращает <code>false</code>. Следующее чтение даёт отметку 6 ч. Отметка в сообщении и время при чтении проверяются отдельно. Они совпадают в этом опыте с логическими часами. <a href="https://pkg.go.dev/testing/synctest@go1.27.3">Часы тестовой группы</a>.</p>
+
+<h2 id="go62-with-deadline-exercise">Различить срок и явную отмену</h2>
+<p>Обработчик ждёт <code>&lt;-ctx.Done()</code>. Проверьте четыре случая. Собственный срок назначен через два часа, <code>cancel()</code> вызван сразу при будущем сроке, переданный срок уже прошёл, либо потомок просит два часа при сроке родителя в один час. Для каждого случая определите, когда станет доступно чтение из <code>Done</code> и что вернёт <code>Err()</code>. Для последнего случая дополнительно предскажите результат <code>child.Deadline()</code>.</p>
+<p>Если срок родителя строго раньше запрошенного, <code>WithDeadlineCause</code> возвращает <code>WithCancel(parent)</code>. Так в четвёртом опыте потомок получает сигнал отмены от родителя на отметке 1 ч. В остальных случаях <code>WithDeadlineCause</code> назначает собственный таймер через <code>time.AfterFunc</code>, только если запрошенный срок ещё впереди и контекст остаётся активным после проверки отмены родителя. Уже истёкший срок обрабатывается сразу. По истечении интервала runtime запускает функцию в горутине. Она отменяет контекст с причиной <code>DeadlineExceeded</code>. Контекст сохраняет первую ошибку и закрывает выданный <code>Done</code>. Если канал ещё не запрашивали, первый вызов <code>Done()</code> вернёт уже закрытый канал. Из него каждый получатель прочитает <code>struct{}{}</code> с <code>ok == false</code>. Закрытие сигнализирует отмену и даёт ожидающей горутине продолжить работу, когда её выберет планировщик. <a href="https://pkg.go.dev/context@go1.27.3#WithDeadline">Контракт WithDeadline</a> · <a href="https://github.com/golang/go/blob/go1.27.3/src/context/context.go">Запись ошибки и закрытие Done</a> · <a href="https://github.com/golang/go/blob/go1.27.3/src/time/sleep.go#L173-L184">Вызов функции AfterFunc</a>.</p>
+<p>Откройте <a href="labs/runtime-timers/cmd/deadlinecheck/deadline_test.go">deadline_test.go</a>. Сценарии используют отдельные логические часы и ведут отсчёт от запуска каждого теста. Из корня распакованной копии книги с Go 1.27.3 для Linux/amd64 в <code>PATH</code> выполните этот блок. Он создаст собственный временный каталог для сборки.</p>
+<pre><code>(
+  set -e
+  cd go/labs/runtime-timers
+  lab=$(mktemp -d)
+  mkdir "$lab/cache" "$lab/tmp"
+  export GOCACHE="$lab/cache" TMPDIR="$lab/tmp" GOTMPDIR="$lab/tmp"
+  export GOENV=off GOWORK=off GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off
+  export CGO_ENABLED=0 GOAMD64=v1 GOFLAGS= GODEBUG=
+  go version
+  go test -count=1 -timeout=10s -v ./cmd/deadlinecheck/deadline_test.go
+)</code></pre>
+<ul>
+<li>В <code>TestDeadlineExpiry</code> канал закрывается на отметке 2 ч. Ошибка <code>DeadlineExceeded</code> сохраняется после последующего <code>cancel()</code>.</li>
+<li>В <code>TestDeadlineExplicitCancel</code> канал закрывается сразу с ошибкой <code>Canceled</code>.</li>
+<li>В <code>TestDeadlineAlreadyPassed</code> канал тоже закрывается сразу. Причина — <code>DeadlineExceeded</code>, поскольку контекст обнаружил истёкший срок при создании.</li>
+<li>В <code>TestDeadlineEarlierParent</code> <code>child.Deadline()</code> возвращает срок родителя. Канал потомка закрывается на отметке 1 ч с ошибкой <code>DeadlineExceeded</code>. В Go 1.27.3 ветка для строго более раннего родительского срока создаёт <code>WithCancel(parent)</code>. Отдельный таймер на второй час в этой ветке не ставится.</li>
+</ul>
+<p>Тесты наблюдают готовность <code>Done</code> и ошибку. Порядок задан условиями каждого запуска. Если <code>cancel()</code> и функция таймера вызываются конкурентно, причину определяет первая зафиксированная отмена. Часы в выводе обоих опытов логические. Предел <code>-timeout</code> останавливает зависший тест и не измеряет задержку планировщика.</p>

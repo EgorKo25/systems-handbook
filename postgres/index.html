@@ -1567,6 +1567,7 @@ ORDER BY context;</code></pre>
 <p>В нашем собственном кластере проверены <code>io_method=worker</code>, <code>io_workers=3</code>, <code>effective_io_concurrency=16</code> и предел объединения 16 блоков по 8 КиБ. Максимальная конкурентность была автоматически рассчитана как 23 для конкретного малого кластера; это наблюдение, а не предлагаемая универсальная настройка. Контекст io_method требует перезапуска, тогда как число работников в проверенной сборке имеет контекст перечитывания конфигурации. Решение всегда сверяют с фактическим pg_settings.</p>
 <p>В <code>pg_stat_io</code> поле reads считает операции, а read_bytes — их общий объём. Из-за объединения чтений нельзя безусловно умножить reads на 8192. Поле hits считает нахождения уже имеющегося блока в общем буфере. Время read_time становится содержательным при включённом измерении времени ввода-вывода; ноль при <code>track_io_timing=off</code> не доказывает отсутствие задержек. Контекст normal, bulkread или vacuum объясняет вид работы, а backend_type — класс выполнявшего процесса.</p>
 <p>Статистика накопительная и имеет момент сброса. Для сравнения берут начальное и конечное состояние при понятной конкуренции, а не приписывают весь общий счётчик одному последнему SELECT. В комплекте сохранён настоящий вывод <code>observed/aio-settings.txt</code>. В PostgreSQL 11 этих новых параметров AIO и представления pg_stat_io нет: там используются доступные средства версии, например EXPLAIN BUFFERS и её статистические представления. Подробные значения вариантов сверены по <a href="https://www.postgresql.org/docs/18/runtime-config-resource.html#RUNTIME-CONFIG-RESOURCE-IO">параметрам ввода-вывода PostgreSQL 18</a>.</p>
+<p>В PostgreSQL 19 часть этих наблюдений можно сделать для одного узла сканирования. См. <a href="#pg-16-explain-io">опыт с EXPLAIN и трассой чтений</a>.</p>
 <aside class="callout"><strong>Связь с другими томами</strong><ul><li><a href="../linux/index.html#05-memory">Виртуальная память и страничный кеш Linux</a></li><li><a href="../linux/index.html#07-storage">От write до устойчивого хранения</a></li></ul></aside><footer class="chapter-footer"><button class="read-toggle" aria-pressed="false">Отметить прочитанной</button><div style="margin-top:20px"><label for="note-10-buffers">Вопросы и заметки к главе</label><textarea class="note" id="note-10-buffers" placeholder="Что хочется проверить или перечитать…"></textarea><div class="note-state">Заметки сохраняются в этом браузере. Для отдельной копии используйте выгрузку заметок.</div></div><div class="footer-nav"><a href="#09-storage">← Предыдущая глава</a><a href="#11-wal">Следующая глава →</a></div></footer></article><article class="chapter" id="11-wal" hidden><header class="hero"><div class="eyebrow">Том IX · PostgreSQL · Глава 11</div><h1>WAL: журнал от байта до восстановления</h1><div class="meta">Запись, страница, сегмент, LSN, контрольная сумма и повтор изменений · 3 038 слов</div></header><details class="local-toc"><summary>Содержание главы</summary><ol class="reader-authored-numbers"><li><a href="#pg-11-purpose">11. WAL: журнал, из которого можно заново получить состояние</a></li><li><a href="#pg-11-lsn">11.1. LSN: байтовое положение в потоке</a></li><li><a href="#pg-11-segments">11.2. Сегменты, имена и временные линии</a></li><li><a href="#pg-11-page-header">11.3. Страница WAL: короткий и длинный заголовок</a></li><li><a href="#pg-11-record-header">11.4. Заголовок записи: все 24 байта</a></li><li><a href="#pg-11-real-insert">11.5. Настоящий INSERT длиной 194 байта</a></li><li><a href="#pg-11-crc">11.6. Как посчитана CRC32C</a></li><li><a href="#pg-11-commit-record">11.7. COMMIT и исход транзакции</a></li><li><a href="#pg-11-redo">11.8. Как начинается аварийное восстановление</a></li><li><a href="#pg-11-retention">11.9. Для чего журнал удерживается после контрольной точки</a></li><li><a href="#model-lsn">Вычислить положение WAL по LSN</a></li><li class="toc-sub"><a href="#11-wal-section-12">LSN → сегмент → страница → смещение</a></li><li><a href="#model-wal-record">Две настоящие записи WAL: INSERT и COMMIT</a></li><li class="toc-sub"><a href="#11-wal-section-14">Разобрать каждый участок записи</a></li></ol></details><h2 id="pg-11-purpose">11. WAL: журнал, из которого можно заново получить состояние</h2>
 <p>Упреждающий журнал WAL, от <i>Write-Ahead Log</i>, описывает изменения, необходимые для восстановления. Его основная задача — сделать допустимой отложенную запись страниц без потери подтверждённого результата при предусмотренных сбоях. В отличие от журнала SQL-команд, он обычно хранит внутренние операции над страницами и служебным состоянием. Одну SQL-команду нельзя приравнять к одной записи WAL, а список записей не является удобной историей пользовательских действий.</p>
 <p>INSERT может изменить страницу таблицы, страницы индексов, сведения о последовательности и состояние транзакции. Проверки и обслуживание добавляют свою работу. Некоторые записи не имеют обычного прикладного идентификатора транзакции. Понимание журнала начинается с разделения уровней: поток имеет позиции LSN, делится на сегменты и страницы, а внутри находятся записи переменной длины с собственными заголовками.</p>
@@ -2282,6 +2283,46 @@ SELECT * FROM book.plan_sample WHERE bucket=42;</code></pre>
 <figcaption id="pg16-plan-caption">Сохранённый запуск из <code>labs/observed/explain.json</code>: читаем план снизу вверх. Дочерний узел создаёт карту позиций, родитель обращается к страницам таблицы. Два чтения дочернего узла уже входят в два чтения родителя; складывать их нельзя.</figcaption>
 </figure>
 <p>Этот пример демонстрирует и ограничение чисел: при повторе часть чтений превратится в hits, а времена изменятся. Тот же правильный запрос на другой раскладке или при другой доле bucket может получить иной план. Полезно сохранять данные, статистику, настройки и версию вместе с планом, если требуется воспроизводимое сравнение.</p>
+
+<h3 id="pg-16-explain-io">Кто выполнил чтение в Seq Scan</h3>
+<p>В PostgreSQL 19 добавьте к <code>EXPLAIN ANALYZE</code> опции <code>IO</code> и <code>BUFFERS</code>. На узлах, поддерживающих эту статистику, <code>Shared Read Blocks</code> считает блоки, прочитанные в общие буферы, а <code>I/O Count</code> — запросы потока чтения. Один запрос может объединить несколько соседних блоков. <code>Average I/O Size</code> выражен в блоках, <code>I/O Waits</code> считает ожидания потока. По этим полям нельзя назначить исполнителя системного вызова.</p>
+<p>На отдельном PostgreSQL 19.0 создайте обычную таблицу из 49 152 строк с полем-заполнителем. Выполните один запрос при <code>io_method=sync</code> и при <code>io_method=worker</code>. Для каждого режима запустите сервер заново, чтобы сравнивать с пустыми общими буферами PostgreSQL. Используйте одинаковые настройки опережающего чтения и размер буферов.</p>
+<pre><code>CREATE TABLE reading_lab AS
+SELECT n AS id, repeat('q', 640) AS payload
+FROM generate_series(1, 49152) AS n;
+VACUUM (FREEZE, ANALYZE) reading_lab;
+CHECKPOINT;
+
+SET max_parallel_workers_per_gather = 0;
+SET effective_io_concurrency = 16;
+SET io_combine_limit = '128kB';
+EXPLAIN (ANALYZE, IO TRUE, BUFFERS, FORMAT JSON, COSTS OFF, TIMING OFF, SUMMARY OFF)
+SELECT sum(id) FROM reading_lab;</code></pre>
+<p>В авторском запуске PostgreSQL 19.0 у обоих планов с <code>IO TRUE</code> под <code>Aggregate</code> был один <code>Seq Scan</code>. Ниже его поля, совпавшие в режимах <code>sync</code> и <code>worker</code>.</p>
+<pre><code>{
+  "Node Type": "Seq Scan",
+  "Relation Name": "reading_lab",
+  "Actual Rows": 49152.0,
+  "Actual Loops": 1,
+  "Shared Read Blocks": 4096,
+  "I/O Count": 1367,
+  "I/O Waits": 1367,
+  "Average I/O Size": 2.996
+}</code></pre>
+<p>PID сеанса взят из <code>pg_backend_pid()</code>, PID процессов I/O worker — из <code>pg_stat_activity</code>. В скобках указано число успешных <code>pread*</code> по файлу таблицы, найденному через <code>pg_relation_filepath</code>.</p>
+<ul>
+<li><code>sync, IO TRUE</code>: backend запроса — PID 892169, 1 367 чтений. I/O workers отсутствуют.</li>
+<li><code>worker, IO TRUE</code>: backend запроса — PID 892194, 0 чтений. I/O worker PID 892178 выполнил 1 367 чтений, I/O worker PID 892179 — 0.</li>
+<li><code>sync, IO FALSE</code>: backend запроса — PID 892217, 1 367 чтений. I/O workers отсутствуют.</li>
+</ul>
+<p>Подсказка для контроля. В третьем плане с <code>IO FALSE, BUFFERS</code> есть <code>Shared Read Blocks: 4096</code>, а поля <code>I/O Count</code> нет. Форма скана та же.</p>
+<p><strong>Самопроверка.</strong> Сколько блоков и сколько запросов потока видно в этих планах, кто выполнил чтения в каждом запуске и позволяют ли данные сравнить скорость режимов?</p>
+<details><summary>Сверить разбор</summary>
+<p>У каждого скана 4 096 прочитанных блоков. При <code>IO TRUE</code> видно 1 367 запросов потока, то есть около трёх блоков на запрос. Контроль с <code>IO FALSE</code> скрывает статистику потока. Его 1 367 вызовов в трассе показывают, что чтения всё равно выполнялись.</p>
+<p>В <code>sync</code> и контрольном запуске чтения файла выполнил backend запроса. В <code>worker</code> их выполнил I/O worker с PID 892178. Поля плана считают работу потока, а исполнителя видно по PID в трассе.</p>
+<p>Сравнить скорость по этим данным нельзя. Счётчики не дают длительность скана, а число ожиданий <code>I/O Waits</code> зависит от того, когда готовы данные, и может меняться между прогонами. Общие буферы PostgreSQL были пусты после перезапуска, а кеш Linux сохранялся. Вызов <code>pread*</code> поэтому не позволяет узнать, потребовалось ли обращение к накопителю.</p>
+</details>
+<p><a href="https://www.postgresql.org/docs/19/sql-explain.html">EXPLAIN в PostgreSQL 19</a> · <a href="https://github.com/postgres/postgres/blob/REL_19_0/src/backend/commands/explain.c">Поля статистики в коде 19.0</a>.</p>
 
 <h2 id="pg-16-scan">16.5. Последовательное, индексное и растровое чтение</h2>
 <p>Последовательное чтение, Seq Scan, проходит страницы таблицы и проверяет строки. Оно бывает лучшим выбором для большой доли данных, маленькой таблицы или условий без подходящего индекса. Само название не является признаком плохой настройки. Индекс экономит поиск, но требует чтения своей структуры и часто дополнительных обращений к таблице.</p>
