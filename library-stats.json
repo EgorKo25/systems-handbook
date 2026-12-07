@@ -1,0 +1,234 @@
+[
+  {
+    "slug": "networks",
+    "title": "Сети: от сигнала до приложения",
+    "volume": "V",
+    "words": 97222,
+    "chapters": 26,
+    "terms": 380
+  },
+  {
+    "slug": "linux",
+    "title": "Linux: от команды процессора до работающей службы",
+    "volume": "III",
+    "words": 56981,
+    "chapters": 19,
+    "terms": 348
+  },
+  {
+    "slug": "bash",
+    "title": "Bash: от объектов ядра до надёжного сценария",
+    "volume": "IV",
+    "words": 55273,
+    "chapters": 19,
+    "terms": 273
+  },
+  {
+    "slug": "postgres",
+    "title": "PostgreSQL: от SQL до эксплуатации и высокой доступности",
+    "volume": "IX",
+    "words": 80442,
+    "chapters": 25,
+    "terms": 441
+  },
+  {
+    "slug": "cache",
+    "title": "Кэш и базы данных в памяти: от ускорения чтения до Redis и Memcached",
+    "volume": "XI",
+    "words": 79516,
+    "chapters": 40,
+    "terms": 231
+  },
+  {
+    "slug": "git",
+    "title": "Git: от байтов объектов до совместной работы и восстановления",
+    "volume": "VI",
+    "words": 50583,
+    "chapters": 27,
+    "terms": 178
+  },
+  {
+    "slug": "go",
+    "title": "Go: сборка, компилятор и исполняемая программа",
+    "volume": "VII",
+    "words": 66192,
+    "chapters": 24,
+    "terms": 173
+  },
+  {
+    "slug": "jenkins",
+    "title": "Jenkins: от установки и плагинов до устройства и эксплуатации Pipeline",
+    "volume": "XIX",
+    "words": 30346,
+    "chapters": 16,
+    "terms": 88
+  },
+  {
+    "slug": "gitlab",
+    "title": "GitLab: платформа, исполнение CI и эксплуатация",
+    "volume": "XX",
+    "words": 24831,
+    "chapters": 18,
+    "terms": 167
+  },
+  {
+    "slug": "practicum",
+    "title": "Практикум: от своей сети до эксплуатации продукта",
+    "volume": "XXIX",
+    "words": 43397,
+    "chapters": 26,
+    "terms": 41
+  },
+  {
+    "slug": "docker",
+    "title": "Docker: от образа до работающей и восстанавливаемой системы",
+    "volume": "VIII",
+    "words": 60808,
+    "chapters": 18,
+    "terms": 153
+  },
+  {
+    "slug": "sonarqube",
+    "title": "SonarQube: от установки до доказуемой проверки изменений",
+    "volume": "XVI",
+    "words": 21194,
+    "chapters": 15,
+    "terms": 183
+  },
+  {
+    "slug": "computer-architecture",
+    "title": "Архитектура компьютера: от сигнала до исполняемой машины",
+    "volume": "I",
+    "words": 62450,
+    "chapters": 36,
+    "terms": 218
+  },
+  {
+    "slug": "operating-systems",
+    "title": "Операционные системы: от аппаратных механизмов до управляемой программы",
+    "volume": "II",
+    "words": 84596,
+    "chapters": 38,
+    "terms": 270
+  },
+  {
+    "slug": "nexus",
+    "title": "Nexus Repository: артефакты, Go-модули и сохранение состояния",
+    "volume": "XVII",
+    "words": 22058,
+    "chapters": 19,
+    "terms": 94
+  },
+  {
+    "slug": "kubernetes",
+    "title": "Kubernetes: от API до процесса, пакета и восстановления",
+    "volume": "XXVI",
+    "words": 29485,
+    "chapters": 26,
+    "terms": 131
+  },
+  {
+    "slug": "helm",
+    "title": "Helm: типы, шаблоны, пакеты и жизненный цикл релиза",
+    "volume": "XXVII",
+    "words": 19942,
+    "chapters": 21,
+    "terms": 97
+  },
+  {
+    "slug": "mongodb",
+    "title": "MongoDB: документ, путь запроса и границы сохранности",
+    "volume": "XII",
+    "words": 16730,
+    "chapters": 19,
+    "terms": 79
+  },
+  {
+    "slug": "vault",
+    "title": "HashiCorp Vault: от доверенной поставки до отзыва и восстановления",
+    "volume": "XXIII",
+    "words": 16317,
+    "chapters": 19,
+    "terms": 59
+  },
+  {
+    "slug": "grafana",
+    "title": "Grafana: от вопроса к данным, графику и проверяемому сигналу",
+    "volume": "XXV",
+    "words": 17493,
+    "chapters": 22,
+    "terms": 87
+  },
+  {
+    "slug": "artifactory",
+    "title": "Artifactory: от поставки до прослеживаемого выпуска Go",
+    "volume": "XVIII",
+    "words": 20176,
+    "chapters": 20,
+    "terms": 82
+  },
+  {
+    "slug": "argocd",
+    "title": "Argo CD: GitOps, согласование состояния и эксплуатация",
+    "volume": "XXVIII",
+    "words": 19065,
+    "chapters": 21,
+    "terms": 97
+  },
+  {
+    "slug": "terraform",
+    "title": "Terraform: язык, граф исполнения и сохранённое состояние",
+    "volume": "XXI",
+    "words": 21049,
+    "chapters": 24,
+    "terms": 89
+  },
+  {
+    "slug": "ansible",
+    "title": "Ansible: от SSH и одной задачи до управляемого выпуска Go",
+    "volume": "XXII",
+    "words": 21511,
+    "chapters": 24,
+    "terms": 96
+  },
+  {
+    "slug": "prometheus",
+    "title": "Prometheus и PromQL: измерение, вычисление и хранение",
+    "volume": "XXIV",
+    "words": 17955,
+    "chapters": 22,
+    "terms": 93
+  },
+  {
+    "slug": "flyway",
+    "title": "Flyway: управляемое изменение живой базы данных",
+    "volume": "X",
+    "words": 15437,
+    "chapters": 20,
+    "terms": 80
+  },
+  {
+    "slug": "s3",
+    "title": "S3: именованные байты, запросы и история объектов",
+    "volume": "XIII",
+    "words": 23936,
+    "chapters": 18,
+    "terms": 62
+  },
+  {
+    "slug": "minio",
+    "title": "MinIO: объект, кодированные части и восстановление",
+    "volume": "XIV",
+    "words": 22527,
+    "chapters": 13,
+    "terms": 46
+  },
+  {
+    "slug": "ceph",
+    "title": "Ceph: от объекта и карты до восстановления",
+    "volume": "XV",
+    "words": 32339,
+    "chapters": 28,
+    "terms": 46
+  }
+]

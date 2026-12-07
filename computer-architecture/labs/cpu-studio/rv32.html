@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Примеры RV32I · IDE</title>
+  <link rel="stylesheet" href="studio.css">
+  <script src="../m32/appearance.js" defer></script>
+  <script src="../logic/model.js?v=2" defer></script>
+  <script src="rv32.js?v=10" defer></script>
+</head>
+<body>
+  <header class="site-bar">
+    <nav aria-label="Режим IDE">
+      <a href="index.html">Учебный процессор</a>
+      <a href="rv32.html" aria-current="page">RV32I</a>
+      <a href="../../index.html#ca-01-computer-model">Пример в книге</a>
+      <a href="assembly-course.html#rv32-control">Урок о цикле и стеке</a>
+    </nav>
+    <label>Тема <select id="studio-theme"></select></label>
+    <input id="warmth" type="range" hidden aria-label="Теплота оформления">
+  </header>
+  <main id="byte-order">
+    <header class="intro"><div>
+      <h1>Примеры RV32I</h1>
+      <p id="store-note">Код начинается по адресу 0x1000. На входе по адресу 0x2000 лежит число 42. После ADDI посмотрите на x6, затем после SW сравните его с байтами по адресу 0x2200.</p>
+      <p>В этом режиме доступны LUI, LW, ADDI, SW, BNE, JAL, JALR и EBREAK. EBREAK останавливает учебный запуск.</p>
+      <nav aria-label="Примеры"><a href="rv32.html">Сложение и запись</a> · <a href="rv32.html#loop">Цикл BNE</a> · <a href="rv32.html#calls">Вложенный вызов</a></nav>
+      <p id="calls" hidden>Сравните x1 до и после вложенного JAL. Сохранённый адрес внешнего возврата лежит на стеке и загружается обратно перед последним JALR.</p>
+      <p id="loop" hidden>Цикл уменьшает x7 с 3 до 0. На BNE сравните x7 с нулём и посмотрите, куда переместится PC.</p>
+    </div></header>
+    <section id="first-run" class="first-run panel" aria-labelledby="first-run-title" hidden>
+      <h2 id="first-run-title">Первый шаг: 42 → 43</h2>
+      <p>Программа уже загрузила число 42 из памяти в регистр <code>x6</code>. Регистр — небольшая ячейка процессора. Следующая команда прибавит к нему 1.</p>
+      <div class="first-run-flow" aria-label="Путь значения: регистр x6, прибавить 1, регистр x6">
+        <div><span>До · x6</span><strong>42</strong></div><span aria-hidden="true">→</span>
+        <div><span>Команда</span><strong>+ 1</strong></div><span aria-hidden="true">→</span>
+        <div><span>После · x6</span><strong id="first-run-result">?</strong></div>
+      </div>
+      <p><code>addi x6, x6, 1</code> берёт значение из <code>x6</code>, прибавляет 1 и записывает результат обратно в <code>x6</code>.</p>
+      <p id="first-run-status" role="status">До выполнения: x6 = 42, PC = 0x1008. PC указывает на следующую команду.</p>
+      <button id="first-run-next" class="primary" type="button">Выполнить ADDI</button>
+    </section>
+    <section id="rv32-workbench" class="workbench" aria-label="Редактор и выполнение">
+      <div class="execution">
+        <div class="actions">
+          <button id="assemble" class="primary" type="button">Собрать</button>
+          <button id="step" type="button">Шаг</button>
+          <button id="run" type="button">Запустить</button>
+          <button id="reset" type="button">Сбросить выполнение</button>
+        </div>
+        <form id="run-to-form" class="actions">
+          <label for="run-to-address">Адрес в листинге</label>
+          <input id="run-to-address" class="address-input" placeholder="0x1008" autocomplete="off" spellcheck="false" required>
+          <button id="run-to" type="submit">Запустить до адреса</button>
+        </form>
+        <p id="status" role="status"></p>
+      </div>
+      <section class="panel code-panel">
+        <header class="panel-header"><h2><label for="rv32-source">Исходный код</label></h2></header>
+        <div class="source-scroll"><textarea id="rv32-source" rows="7" cols="32" spellcheck="false"></textarea></div>
+      </section>
+      <section class="panel">
+        <header class="panel-header"><h2>Состояние машины</h2></header>
+        <dl>
+          <dt>PC</dt><dd id="pc"></dd>
+          <dt>Попытки исполнения</dt><dd id="attempts"></dd>
+          <dt>Принятые инструкции</dt><dd id="retired"></dd>
+          <dt>x1 · адрес возврата</dt><dd id="x1"></dd>
+          <dt>x2 · указатель стека</dt><dd id="x2"></dd>
+          <dt>Последний JAL или JALR</dt><dd id="last-jump"></dd>
+          <dt>x5</dt><dd id="x5"></dd>
+          <dt>x6</dt><dd id="x6"></dd>
+          <dt>x7</dt><dd id="x7"></dd>
+          <dt>Последняя команда BNE</dt><dd id="last-branch"></dd>
+          <dt>Вход по адресу 0x2000</dt><dd id="input-word"></dd>
+          <dt>Выход по адресу 0x2200</dt><dd id="output-word"></dd>
+          <dt>Последняя запись в память</dt><dd id="last-store"></dd>
+        </dl>
+        <p class="note">Остановка до адреса оставляет оба счётчика прежними. При <code>EBREAK</code> или исключении растёт только число попыток.</p>
+      </section>
+      <section class="panel">
+        <header class="panel-header"><h2>Листинг сборки</h2></header>
+        <div class="listing-scroll"><pre id="rv32-listing"></pre></div>
+        <p>Из листинга можно открыть четыре такта для <code>ADDI x6, x6, константа</code>, <code>LW x6, смещение(x5)</code> и <code>SW x6, смещение(x5)</code>. Ссылка появится, когда PC укажет на такую команду. В новую вкладку передаются PC, машинное слово и x6. Для LW и SW передаются также x5 и четыре байта по адресу обращения.</p>
+        <p><a id="rv32-datapath" target="_blank" rel="noopener" hidden></a></p>
+      </section>
+    </section>
+    <section id="rv32-lw-x0" aria-labelledby="rv32-lw-x0-title">
+      <h2 id="rv32-lw-x0-title">Что делает LW, если получатель — x0</h2>
+      <p>По адресу <code>0x2000</code> лежит слово 42. Во всех трёх листингах <code>lui x5, 0x2</code> задаёт этот базовый адрес, а за <code>LW</code> стоит <code>addi x6, x0, 7</code>. Регистр <code>x0</code> всегда читается как ноль. Предскажите, дойдёт ли до сложения каждый листинг, если меняются получатель и смещение загрузки.</p>
+      <h3>Выровненное чтение в x6</h3>
+      <pre><code id="lw-x6-aligned-source">lui x5, 0x2
+lw x6, 0(x5)
+addi x6, x0, 7
+ebreak
+</code></pre>
+      <h3>Выровненное чтение в x0</h3>
+      <pre><code id="lw-x0-aligned-source">lui x5, 0x2
+lw x0, 0(x5)
+addi x6, x0, 7
+ebreak
+</code></pre>
+      <h3>Невыровненное чтение в x0</h3>
+      <pre><code id="lw-x0-misaligned-source">lui x5, 0x2
+lw x0, 2(x5)
+addi x6, x0, 7
+ebreak
+</code></pre>
+      <ol>
+        <li>Для каждого листинга скопируйте исходник в <a id="rv32-lw-x0-editor" href="#rv32-source">редактор RV32I</a> и нажмите «Собрать». Первым нажатием «Шаг» выполните <code>LUI</code>. Проверьте, что <code>x5 = 0x2000</code>, <code>PC = 0x1004</code>, а память по базовому адресу показывает <code>2A 00 00 00</code>.</li>
+        <li>Вычислите адрес <code>LW</code> как сумму <code>x5</code> и смещения. Перед вторым шагом запишите прогноз для <code>PC</code>, <code>x6</code> и доступности кнопки «Шаг». Выполните <code>LW</code> и сравните эти три наблюдения со своим прогнозом.</li>
+        <li>Если «Шаг» доступен, выполните <code>ADDI</code> и снова проверьте <code>x6</code>. При остановке на <code>LW</code> прочитайте причину в строке состояния.</li>
+      </ol>
+      <details>
+        <summary>Сверить PC, x6 и следующий шаг</summary>
+        <div style="overflow-x:auto">
+          <table id="rv32-lw-x0-results">
+            <thead><tr><th scope="col">LW</th><th scope="col">PC и x6 после LW</th><th scope="col">Третий шаг</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>lw x6, 0(x5)</code></th><td><code>0x1008</code>, <code>0x002A</code></td><td><code>x6 = 0x0007</code></td></tr>
+              <tr><th scope="row"><code>lw x0, 0(x5)</code></th><td><code>0x1008</code>, <code>0x0000</code></td><td><code>x6 = 0x0007</code></td></tr>
+              <tr><th scope="row"><code>lw x0, 2(x5)</code></th><td><code>0x1004</code>, <code>0x0000</code></td><td>Недоступен</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Обе выровненные загрузки читают 42 по адресу <code>0x2000</code>. При получателе <code>x0</code> прочитанное значение отбрасывается, а <code>PC</code> получается таким же, как при чтении в <code>x6</code>. В третьем листинге адрес <code>0x2002</code> не кратен четырём. Учебный исполнитель останавливает загрузку с сообщением <code>data:address-misaligned</code>, хотя получателем указан <code>x0</code>. <code>PC</code> остаётся на <code>LW</code>, и <code>ADDI</code> не выполняется.</p>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

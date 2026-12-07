@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "book_sha256": "56a47806a0d3c6beb4fae0c2777bc3801a0a0d7dc5176885203bf794647c37f8",
+  "links": 534,
+  "anchors": 791,
+  "diagrams": 9,
+  "steps": 59,
+  "replication_scenarios": 3,
+  "failures": [],
+  "scope": "Static local links, diagram state references, text transcripts, shared dictionary anchors; not server performance."
+}

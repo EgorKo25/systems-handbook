@@ -1,0 +1,54 @@
+{
+  "date": "2026-10-31",
+  "method": "in-app Chromium browser, viewport emulation; not a physical iPhone/Safari run",
+  "viewports": [
+    {
+      "width": 390,
+      "height": 844,
+      "reference": "iPhone 14 CSS size"
+    },
+    {
+      "width": 320,
+      "height": 740,
+      "reference": "narrow-screen regression"
+    }
+  ],
+  "volumes": [
+    "networks",
+    "linux",
+    "bash",
+    "postgres",
+    "cache",
+    "git",
+    "go",
+    "jenkins"
+  ],
+  "verified": [
+    "five fixed thumb controls, at least 51x52 CSS px at 320px",
+    "chapter drawer open/select/close",
+    "reading settings and font change",
+    "shared light/dark theme across home and volumes",
+    "dictionary and compound Go flag value",
+    "step diagram advance",
+    "wide table contained inside horizontal wrapper in all eight volumes",
+    "no page-wide horizontal overflow in tested chapters",
+    "top/bottom safe-area CSS and viewport-fit=cover included",
+    "command click focuses non-editable heading on phone; desktop retains search autofocus",
+    "explicit tap in search still focuses input",
+    "text/theme sheet close button measured 44x44, circular",
+    "font controls use touch-action:manipulation; repeated clicks change font only in viewport test",
+    "three font choices and warmth0/50/100 preview; no blur behind reading settings",
+    "font and warmth preserved between Go/PostgreSQL; changed size20px inherited in another volume",
+    "paragraph justification and automatic hyphenation; code formatting preserved",
+    "appearance API103behavior checks and nine-page idempotence",
+    "whole light/dark palette coordinated at warmth0/50/100; text, muted text and code contrast checked on all nine pages",
+    "390x844 at font26 and warmth100: background, panels and code use matching warm colors; no horizontal overflow",
+    "phone command references have no underline or dotted border; desktop dotted command reference and ordinary link underline retained",
+    "library card gaps32px desktop and26px phone; top accent hidden at rest, shown on focused or active card; hover only for fine pointer"
+  ],
+  "not_verified": [
+    "physical iPhone Safari",
+    "actual onscreen keyboard and hardware safe-area insets",
+    "browser file-origin behavior"
+  ]
+}

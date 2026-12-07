@@ -1,0 +1,181 @@
+{
+  "format": 1,
+  "volumes": [
+    {
+      "slug": "networks",
+      "title": "Сети",
+      "build": "network"
+    },
+    {
+      "slug": "linux",
+      "title": "Linux",
+      "build": "legacy"
+    },
+    {
+      "slug": "bash",
+      "title": "Bash",
+      "build": "legacy"
+    },
+    {
+      "slug": "postgres",
+      "title": "PostgreSQL",
+      "build": "legacy"
+    },
+    {
+      "slug": "cache",
+      "title": "Кэш и базы в памяти",
+      "build": "cache"
+    },
+    {
+      "slug": "git",
+      "title": "Git",
+      "build": "managed"
+    },
+    {
+      "slug": "go",
+      "title": "Go",
+      "build": "managed"
+    },
+    {
+      "slug": "jenkins",
+      "title": "Jenkins",
+      "build": "managed"
+    },
+    {
+      "slug": "gitlab",
+      "title": "GitLab",
+      "build": "managed"
+    },
+    {
+      "slug": "practicum",
+      "title": "Практикум",
+      "build": "managed"
+    },
+    {
+      "slug": "docker",
+      "title": "Docker",
+      "build": "managed"
+    },
+    {
+      "slug": "sonarqube",
+      "title": "SonarQube",
+      "build": "managed"
+    },
+    {
+      "slug": "computer-architecture",
+      "title": "Архитектура компьютера",
+      "build": "managed"
+    },
+    {
+      "slug": "operating-systems",
+      "title": "Операционные системы",
+      "build": "managed"
+    },
+    {
+      "slug": "nexus",
+      "title": "Nexus Repository",
+      "build": "managed"
+    },
+    {
+      "slug": "kubernetes",
+      "title": "Kubernetes",
+      "build": "managed"
+    },
+    {
+      "slug": "helm",
+      "title": "Helm",
+      "build": "managed"
+    },
+    {
+      "slug": "mongodb",
+      "title": "MongoDB",
+      "build": "managed"
+    },
+    {
+      "slug": "vault",
+      "title": "Vault",
+      "build": "managed"
+    },
+    {
+      "slug": "grafana",
+      "title": "Grafana",
+      "build": "managed"
+    },
+    {
+      "slug": "artifactory",
+      "title": "JFrog Artifactory",
+      "build": "managed"
+    },
+    {
+      "slug": "argocd",
+      "title": "Argo CD",
+      "build": "managed"
+    },
+    {
+      "slug": "terraform",
+      "title": "Terraform",
+      "build": "managed"
+    },
+    {
+      "slug": "ansible",
+      "title": "Ansible",
+      "build": "managed"
+    },
+    {
+      "slug": "prometheus",
+      "title": "Prometheus",
+      "build": "managed"
+    },
+    {
+      "slug": "flyway",
+      "title": "Flyway",
+      "build": "managed"
+    },
+    {
+      "slug": "s3",
+      "title": "S3 и объектное хранение",
+      "build": "managed"
+    },
+    {
+      "slug": "minio",
+      "title": "MinIO",
+      "build": "managed"
+    },
+    {
+      "slug": "ceph",
+      "title": "Ceph",
+      "build": "managed"
+    }
+  ],
+  "reading_order": [
+    "computer-architecture",
+    "operating-systems",
+    "linux",
+    "bash",
+    "networks",
+    "git",
+    "go",
+    "docker",
+    "postgres",
+    "flyway",
+    "cache",
+    "mongodb",
+    "s3",
+    "minio",
+    "ceph",
+    "sonarqube",
+    "nexus",
+    "artifactory",
+    "jenkins",
+    "gitlab",
+    "terraform",
+    "ansible",
+    "vault",
+    "prometheus",
+    "grafana",
+    "kubernetes",
+    "helm",
+    "argocd",
+    "practicum"
+  ]
+}
