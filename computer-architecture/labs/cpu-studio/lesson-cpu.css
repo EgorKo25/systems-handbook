@@ -1,0 +1,42 @@
+.lesson-cpu {
+  margin: 1rem 0;
+  padding: clamp(.75rem, 3vw, 1.15rem);
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  font-size: 1rem;
+}
+.lesson-cpu h2 {
+  margin: 0 0 .75rem;
+  font-size: 1.25rem;
+}
+.lesson-cpu-controls,
+.lesson-cpu-state,
+.lesson-cpu-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem 1rem;
+}
+.lesson-cpu-controls button {
+  min-height: 44px;
+  padding: .35rem .7rem;
+  border: 1px solid var(--accent);
+  border-radius: .4rem;
+  background: var(--paper);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+}
+#lesson-cpu-step {
+  background: var(--accent);
+  color: var(--paper);
+}
+.lesson-cpu-controls button:disabled,
+.lesson-cpu-controls button[aria-disabled="true"] { opacity: .65; }
+.lesson-cpu:focus-visible,
+main :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.lesson-cpu [role="status"] p { margin: .55rem 0; }
+.lesson-cpu-state { margin: 0; }
+.lesson-cpu-state dt { font-size: .875rem; color: var(--muted); }
+.lesson-cpu-state dd { margin: 0; font-weight: 650; }
+.lesson-cpu-links { margin: .65rem 0 0; }
+.lesson-cpu-links a { display: inline-flex; align-items: center; min-height: 44px; }
