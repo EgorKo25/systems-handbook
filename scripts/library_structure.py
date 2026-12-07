@@ -268,7 +268,7 @@ def render_shelves(route):
                 if slug == 'computer-architecture' and assembly_course:
                     card = ('<div class="library-volume-links">'+card+
                             '<a class="library-practice-link" href="'+escape(assembly_course, quote=True)+'">'
-                            'Ассемблер <span aria-hidden="true">→</span></a></div>')
+                            'Ассемблер · первая программа <span aria-hidden="true">→</span></a></div>')
                 ready.append(card)
             else:
                 pending.append('<li data-planned-volume="'+slug+'"><div class="library-queue-title"><strong>'+escape(book['title'])+'</strong>'
