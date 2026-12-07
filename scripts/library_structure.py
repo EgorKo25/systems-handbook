@@ -201,10 +201,6 @@ def reading_map(root, stats, configs):
 
 
 STYLE = '''<style id="library-structure-style">
-.library-volume-links{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
-.library-volume-links .volume{align-self:stretch;flex:1}
-.library-practice-link{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:8px 16px;border-radius:12px;background:var(--home-soft);color:var(--home-accent);font:700 16px/1.4 system-ui}
-.library-practice-link:hover,.library-practice-link:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .library-overview{margin:28px 0 38px;padding:20px 22px;border:1px solid var(--home-line);border-radius:16px;background:var(--home-paper)}
 .library-overview p{margin:0 0 12px}.library-overview p:last-child{margin-bottom:0}
 .library-guide{margin-top:12px}.library-guide>summary{cursor:pointer;font:600 14px/1.5 system-ui;padding:10px 0;min-height:44px;color:var(--home-accent)}
@@ -265,11 +261,12 @@ def render_shelves(route):
                     ('<span class="library-volume-prerequisites">Опора: '+escape(prerequisites)+'</span>' if prerequisites else '')+
                     '<div class="counts">'+str(row['chapters'])+' '+_plural(row['chapters'], ('глава', 'главы', 'глав'))+' · '+_number(row['words'])+' слов · словарь: '+str(row['terms'])+'</div>'
                     '<span class="open">Открыть том →</span></a>')
-                if slug == 'computer-architecture' and assembly_course:
-                    card = ('<div class="library-volume-links">'+card+
-                            '<a class="library-practice-link" href="'+escape(assembly_course, quote=True)+'">'
-                            'Ассемблер · первая программа <span aria-hidden="true">→</span></a></div>')
                 ready.append(card)
+                if slug == 'computer-architecture' and assembly_course:
+                    ready.append('<a class="volume" href="'+escape(assembly_course, quote=True)+'">'
+                                 '<div class="tag">Практика</div><h3>Ассемблер · первая программа</h3>'
+                                 '<p>Выполните программу 42 → 43 по шагам и проследите запись результата в память.</p>'
+                                 '<span class="open">Открыть практику <span aria-hidden="true">→</span></span></a>')
             else:
                 pending.append('<li data-planned-volume="'+slug+'"><div class="library-queue-title"><strong>'+escape(book['title'])+'</strong>'
                     '<span class="library-status">'+STATUS_LABELS[book['status']]+'</span></div><p>'+escape(book['scope'])+'</p></li>')

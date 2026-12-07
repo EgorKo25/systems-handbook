@@ -175,7 +175,7 @@ class StructureTests(unittest.TestCase):
         self.assertIn('Go &lt;script&gt;bad&lt;/script&gt;', rendered)
         self.assertIn('Go <script>bad</script>', json.loads(Page(rendered).route)['books']['go']['title'])
 
-    def test_assembly_course_is_a_separate_link_next_to_the_architecture_card(self):
+    def test_assembly_course_is_a_separate_practice_card(self):
         slug = 'computer-architecture'
         architecture_href = slug+'/index.html'
         assembly_href = slug+'/labs/cpu-studio/assembly-course.html'
@@ -190,12 +190,14 @@ class StructureTests(unittest.TestCase):
         rendered = structure.render_shelves(self.route())
         page = Page(rendered)
         self.assertIn(architecture_href, page.cards)
+        self.assertIn(assembly_href, page.cards)
         self.assertEqual(page.links.count(assembly_href), 1)
         self.assertEqual(page.nested_links, [])
         self.assertEqual(json.loads(page.route)['assembly_course'], assembly_href)
-        self.assertRegex(rendered, r'<div class="library-volume-links"><a class="volume" href="'+
-                         architecture_href+r'".*?</a><a class="library-practice-link" href="'+
-                         assembly_href+r'">Ассемблер [^<]*<span[^>]*>→</span></a></div>')
+        self.assertNotIn('library-practice-link', rendered)
+        self.assertRegex(rendered, r'<a class="volume" href="'+architecture_href+
+                         r'".*?</a><a class="volume" href="'+assembly_href+
+                         r'"><div class="tag">Практика</div><h3>Ассемблер · первая программа</h3>')
 
         course.unlink()
         self.assertNotIn(assembly_href, Page(structure.render_shelves(self.route())).links)
