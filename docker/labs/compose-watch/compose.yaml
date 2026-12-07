@@ -1,0 +1,15 @@
+services:
+  configdemo:
+    image: ${COMPOSE_PROJECT_NAME:?set a unique project name}-configdemo:watchlab
+    build:
+      context: .
+      network: none
+      args:
+        BASE_IMAGE: ${BASE_IMAGE:-alpine:latest}
+    network_mode: none
+    stop_grace_period: 2s
+    develop:
+      watch:
+        - action: sync+restart
+          path: ./settings.txt
+          target: /app/settings.txt

@@ -50,4 +50,26 @@ variable "stage" {
 <h2>Где условие останавливает действие</h2>
 <p>Variable validation проверяет вход, <code>precondition</code> — условие до соответствующей операции, <code>postcondition</code> — условие по полученному результату. Они могут обнаружить несоответствие и остановить дальнейшие зависимые действия, но не откатят уже созданные объекты. <code>check</code> предназначен для проверки предположений и выдаёт предупреждения при невыполненном утверждении в обычных операциях; он не заменяет блокирующую precondition для обязательного требования. При unknown часть условий может быть отложена до apply. Всегда называйте момент, в который условие получает все данные.</p>
 <p>Для теста интерфейса достаточно входов: граница/вне границы, null/пропуск, пустая map, повтор порта, unknown-значение из ресурса. <code>terraform test</code> может выполнять реальные apply и требует изоляции; mock provider проверяет определённую логику модуля, не фактическое API. В практикуме реальные CLI-проверки работают только с terraform_data и собственными файлами.</p>
+<h3>Когда мок отдаёт вычисляемый ID</h3>
+<p>В отдельном модуле объявлен <code>resource "terraform_data" "fixture" {}</code>. Тест задаёт вычисляемый ID в <code>mock_resource</code> и сравнивает его со строкой; в обоих вариантах run выполняет <code>plan</code>. Сравните вариант без <code>override_during</code> с вариантом, где в блоке <code>mock_resource</code> указано <code>override_during = plan</code>:</p>
+<pre><code>mock_provider "terraform" {
+  mock_resource "terraform_data" {
+    defaults = { id = "m41-fixture-id" }
+    # Второй вариант: override_during = plan
+  }
+}
+run "inspect_plan" {
+  command = plan
+  assert {
+    condition     = terraform_data.fixture.id == "m41-fixture-id"
+    error_message = "Mock id is not the fixture value."
+  }
+}</code></pre>
+<p>Почему <code>assert</code> при <code>command = plan</code> может получить unknown, хотя ID задан в моке? Как увидеть, в каком варианте ID появился в плане?</p>
+<details><summary>Ответ и проверка</summary>
+<p><code>command = plan</code> выбирает операцию тестового run; штатный режим без этого указания — <code>apply</code>. Для вычисляемого <code>id</code> в примере значения мока по умолчанию подставляются на этапе apply. Поэтому в первом варианте условие ещё неизвестно, и тест завершается с <code>Unknown condition value</code>. Во втором <code>override_during = plan</code> задаёт подстановку уже при планировании, и assert проходит. Такое же правило можно задать для одного адреса в <code>override_resource</code> с <code>values</code> вместо <code>defaults</code>.</p>
+<p>Для повтора в автономной копии тома нужны Python 3 и локальный Terraform 1.17.1. Из каталога тома выполните <code>python3 -B labs/m41-terraform-mock-plan.py /полный/путь/к/terraform</code>. Сценарий сам создаёт и прогоняет четыре временных теста: два варианта для <code>mock_resource</code> и два для <code>override_resource</code>. Первый и третий, без <code>override_during = plan</code>, дают ожидаемый отказ из-за неизвестного условия; второй и четвёртый проходят. Сценарий использует встроенный provider и проверяет результаты.</p>
+<p>В строке собственного вывода сценария для каждого случая найдите объект <code>change</code>: сценарий извлёк его из JSON-события <code>test_plan</code> для <code>terraform_data.fixture</code>. Без выбора фазы в <code>change.after</code> нет поля <code>id</code>, а <code>change.after_unknown.id = true</code> отмечает неизвестное значение; это не известный <code>null</code>. С выбором фазы <code>change.after.id = "m41-fixture-id"</code>, а отметки <code>id</code> в <code>after_unknown</code> нет. План сообщает о намерении создать ресурс; этот опыт не выполняет создание.</p>
+<p>Итак, <code>plan</code> в run выбирает операцию, а <code>override_during = plan</code> — момент, когда значение мока становится доступно. <a href="https://developer.hashicorp.com/terraform/language/v1.17.x/tests/mocking">Фазы подстановки в документации Terraform</a>; <a href="https://developer.hashicorp.com/terraform/internals/json-format#change-representation">формат change в JSON</a>.</p>
+</details>
 <p>Источники 01.11.2026: <a href="https://developer.hashicorp.com/terraform/language/values/variables">input variables и precedence</a>, <a href="https://developer.hashicorp.com/terraform/language/values/locals">locals</a>, <a href="https://developer.hashicorp.com/terraform/language/values/outputs">outputs</a>, <a href="https://developer.hashicorp.com/terraform/language/expressions/custom-conditions">условия</a>, <a href="https://developer.hashicorp.com/terraform/language/checks">check</a>.</p>

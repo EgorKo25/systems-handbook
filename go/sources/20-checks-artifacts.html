@@ -19,6 +19,85 @@ go tool cover -func=coverage.out || exit 1</code></pre>
 <h3>Гонки и нестабильные тесты</h3>
 <p><code>CGO_ENABLED=1 go test -race -count=1 ./...</code> включает детектор гонок данных на поддерживаемой платформе с нужным внешним C-компилятором. Он инструментирует выполнение и наблюдает несогласованные обращения к памяти. Это другой бинарник и другие затраты, чем у выпуска CGO_ENABLED=0. Нельзя считать ускорением обычной процедуры удаление -race, если проверка гонок была обязательной. Нельзя и запускать его с CGO_ENABLED=0, игнорировать отказ и объявлять тестирование выполненным.</p>
 <p>Отсутствие сообщения race означает отсутствие обнаруженной гонки в исполненных путях и расписаниях данного опыта, а не формальное доказательство всех возможных чередований. <code>-shuffle=on</code> меняет порядок тестов и печатает воспроизводимое начальное значение, <code>-shuffle=ЧИСЛО</code> позволяет повторить выбранный порядок. <code>-count=10</code> помогает исследовать повторяемость. Если тест зависит от оставленного глобального состояния, другой порядок может выявить проблему. Повторная удача после провала ещё не исправление причины: результат сначала классифицируют и сохраняют.</p>
+<h3 id="20-checks-artifacts-synctest-deadline">Дедлайн и фоновая работа в тесте</h3>
+<p>Контекст с дедлайном даёт фоновой горутине сигнал отмены через <code>Done()</code>. После сигнала горутине ещё нужно получить управление и выполнить обработку. В примере её наблюдаемый эффект — закрытие отдельного канала <code>handled</code>. Как будут выглядеть оба канала и <code>ctx.Err()</code> за наносекунду до дедлайна и ровно на нём?</p>
+<p>В Go 1.25.7 <code>synctest.Test</code> создаёт изолированное тестовое окружение с виртуальными часами для таймеров и горутин внутри него. Время может продвинуться, когда всем горутинам остаётся ждать событий внутри этого окружения. Здесь обычный <code>time.Sleep</code> задаёт, сколько виртуального времени должно пройти. <code>synctest.Wait</code> позволяет дождаться, пока остальные горутины завершатся или перейдут к такому ожиданию. В этом тесте он нужен после продвижения часов, чтобы проверить последствия работы, которая уже могла начаться.</p>
+<pre><code>synctest.Test(t, func(t *testing.T) {
+    ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+    defer cancel()
+    handled := make(chan struct{})
+    go func() { &lt;-ctx.Done(); close(handled) }()
+
+    time.Sleep(30*time.Second - time.Nanosecond)
+    synctest.Wait()
+    // Наблюдение 1: Done, Err и handled
+
+    time.Sleep(time.Nanosecond)
+    synctest.Wait()
+    // Наблюдение 2: Done, Err и handled
+})</code></pre>
+<p>Это фрагмент условия. Полный исполняемый тест и результат запуска на Go 1.25.7 находятся в ответе.</p>
+<details><summary>Сверить прогноз</summary>
+<p>На отметке <code>29.999999999s</code> контекст ещё активен: <code>Done()</code> и <code>handled</code> открыты, <code>Err()</code> возвращает <code>nil</code>. Фоновая горутина ждёт <code>Done()</code>. После ещё одной виртуальной наносекунды таймер отменяет контекст с <code>context.DeadlineExceeded</code>, и <code>Done()</code> закрывается. К моменту возврата второго <code>Wait</code> горутина уже закрыла <code>handled</code>. Закрытие <code>Done()</code> сообщает об отмене, а закрытие <code>handled</code> подтверждает реакцию на неё.</p>
+
+<p>Полный листинг <code>deadline_test.go</code>:</p>
+<pre><code>package deadline
+
+import (
+	&quot;context&quot;
+	&quot;testing&quot;
+	&quot;testing/synctest&quot;
+	&quot;time&quot;
+)
+
+func TestDeadlineAndHandler(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		const deadline = 30 * time.Second
+		start := time.Now()
+		ctx, cancel := context.WithTimeout(context.Background(), deadline)
+		defer cancel()
+
+		handled := make(chan struct{})
+		go func() {
+			&lt;-ctx.Done()
+			close(handled)
+		}()
+
+		closed := func(ch &lt;-chan struct{}) bool {
+			select {
+			case &lt;-ch:
+				return true
+			default:
+				return false
+			}
+		}
+		check := func(wantTime time.Duration, wantErr error, wantClosed bool) {
+			t.Helper()
+			elapsed, err := time.Since(start), ctx.Err()
+			done, effect := closed(ctx.Done()), closed(handled)
+			t.Logf(&quot;elapsed=%v Done.closed=%t Err=%v handled.closed=%t&quot;,
+				elapsed, done, err, effect)
+			if elapsed != wantTime || err != wantErr ||
+				done != wantClosed || effect != wantClosed {
+				t.Fatalf(&quot;want elapsed=%v Err=%v both channels closed=%t&quot;,
+					wantTime, wantErr, wantClosed)
+			}
+		}
+
+		time.Sleep(deadline - time.Nanosecond)
+		synctest.Wait()
+		check(deadline-time.Nanosecond, nil, false)
+
+		time.Sleep(time.Nanosecond)
+		synctest.Wait()
+		check(deadline, context.DeadlineExceeded, true)
+	})
+}</code></pre>
+<p>Результат <code>go test -v -count=1 deadline_test.go</code> на Go 1.25.7:</p>
+<pre><code>elapsed=29.999999999s Done.closed=false Err=&lt;nil&gt; handled.closed=false
+elapsed=30s Done.closed=true Err=context deadline exceeded handled.closed=true</code></pre>
+</details>
+<p>Сохраните листинг в <code>deadline_test.go</code> и запустите <code>go test -v -count=1 deadline_test.go</code>. Для повтора с детектором гонок используйте <code>CGO_ENABLED=1 go test -race -count=20 deadline_test.go</code> при наличии C-компилятора на поддерживаемой платформе. Опыт использует таймер и каналы из стандартной библиотеки. <a href="https://pkg.go.dev/testing/synctest@go1.25.7">Документация testing/synctest для Go 1.25.7</a> · <a href="https://pkg.go.dev/context@go1.25.7#WithTimeout">context.WithTimeout</a>.</p>
 <h2>Три канала результата</h2>
 <p>Автоматизация получает код завершения, машинный отчёт и человекочитаемый журнал. Код сообщает общий успех действия. Отчёт позволяет показать, какие проверки выполнялись и как менялись их длительности. Журнал объясняет причину. Если код нулевой, но обязательный отчёт отсутствует, это может означать, что тесты вообще не стартовали. Если отчёт есть, но принадлежит прошлому запуску, интерфейс покажет красивую чужую историю. Поэтому отчёты создают заново в известном каталоге и связывают с текущим запуском.</p>
 <p>JUnit XML — распространённый формат обмена сведениями о тестах. Слово JUnit в имени не требует, чтобы приложение было написано на Java. Один производитель отчёта записывает XML, другой инструмент читает случаи, длительности и ошибки. У разных производителей есть расширения и различия, поэтому совместимость проверяют на реальном парсере. Стандартный <code>go test -json</code> выдаёт поток JSON-событий, а не JUnit XML; для передачи в JUnit plugin нужен явно выбранный и проверенный преобразователь формата.</p>

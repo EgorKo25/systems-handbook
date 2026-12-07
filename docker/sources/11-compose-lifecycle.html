@@ -28,6 +28,42 @@ docker --context study compose -f labs/echo/compose.yaml ps</code></pre>
 docker --context study compose -f labs/echo/compose.yaml stop echo
 docker --context study compose -f labs/echo/compose.yaml start echo</code></pre>
 <p>Имя echo здесь — имя сервиса в проекте, а не гарантированное точное имя контейнера Engine. Для одного сервиса могут быть несколько экземпляров, если это допустимо конфигурацией. Наша служба с единственным файловым писателем и фиксированным опубликованным портом не поддерживает бездумное увеличение числа экземпляров. Удвоение процессов не превращает файл в распределённое хранилище.</p>
+<h3 id="11-compose-lifecycle-watch-sync-restart">Правка файла через Compose Watch</h3>
+<p>При разработке Watch может передать изменённый файл в работающий контейнер. Одно правило <code>sync+restart</code> сначала копирует файл в заданный путь, затем перезапускает контейнер. Изменение содержимого и перезапуск процесса можно проверить независимо по файлу, журналу и времени запуска. Следующий опыт не использует монтирования, порты или сеть контейнера.</p>
+<p>Ниже показаны файлы готового комплекта. Исходный <code>settings.txt</code> содержит строку <code>alpha</code>. Локальный базовый образ должен быть доступен заранее. Для <code>sync+restart</code> требуется Compose версии не ниже 2.23.0.</p>
+<p><code>compose.yaml</code>:</p><pre><code>services:
+  configdemo:
+    image: ${COMPOSE_PROJECT_NAME:?set a unique project name}-configdemo:watchlab
+    build:
+      context: .
+      network: none
+      args:
+        BASE_IMAGE: ${BASE_IMAGE:-alpine:latest}
+    network_mode: none
+    stop_grace_period: 2s
+    develop:
+      watch:
+        - action: sync+restart
+          path: ./settings.txt
+          target: /app/settings.txt</code></pre>
+<p><code>Dockerfile</code>:</p><pre><code>ARG BASE_IMAGE=alpine:latest
+FROM ${BASE_IMAGE}
+WORKDIR /app
+COPY settings.txt start.sh ./
+ENTRYPOINT [&quot;/bin/sh&quot;, &quot;/app/start.sh&quot;]</code></pre>
+<p><code>start.sh</code>:</p><pre><code>#!/bin/sh
+set -eu
+printf &#x27;boot config=%s\n&#x27; &quot;$(cat /app/settings.txt)&quot;
+trap &#x27;exit 0&#x27; TERM INT
+while :; do sleep 1; done</code></pre>
+<p>Сценарий <code>run.sh</code> из отдельной фикстуры копирует эти файлы во временный каталог, создаёт уникальный Compose-проект и использует только локальный Unix-сокет Docker. Он проверяет локальный базовый образ, собирает без сетевого доступа сборки и запускает контейнер без портов и монтирований. После запуска <code>docker compose watch --no-up configdemo</code> он ждёт готовности Watch и меняет временную копию <code>settings.txt</code> с <code>alpha</code> на <code>beta</code>. Затем сценарий проверяет содержимое внутри контейнера, журнал и <code>StartedAt</code>, ID контейнера и образа. После остановки Watch он выполняет <code>up --build -d --pull never</code> для контроля и в конце удаляет созданный проект и его теги. В исходной фикстуре остаётся <code>alpha</code>.</p>
+<p>В одном запуске Compose 5.6.1 и Engine 29.9.2 получены такие данные. ID показаны первыми 12 знаками, <code>StartedAt</code> — время запуска процесса по журналу Engine.</p>
+<ul><li>До правки: файл <code>alpha</code>, журнал <code>boot config=alpha</code>, StartedAt 13:56:55.050241986 МСК, контейнер <code>a9fb2801161c</code>, образ <code>835e77b67554</code>.</li><li>После Watch: файл <code>beta</code>, журнал <code>boot config=beta</code>, StartedAt 13:56:56.141320021 МСК, контейнер <code>a9fb2801161c</code>, образ <code>835e77b67554</code>.</li><li>После контрольной пересборки: файл <code>beta</code>, журнал <code>boot config=beta</code>, StartedAt 13:56:57.261901432 МСК, контейнер <code>3c686595537b</code>, образ <code>c8f6d1d512ea</code>.</li></ul>
+<p>Какой вывод о файле, процессе, контейнере и образе следует из каждого перехода? Доказывает ли новая строка в журнале сама по себе создание нового контейнера?</p>
+<details><summary>Сверить вывод</summary>
+<p>После Watch новые байты оказались в файловом слое того же контейнера, а изменившийся <code>StartedAt</code> и новая стартовая строка показывают новый запуск процесса. Оба ID остались прежними. При контрольной пересборке <code>COPY</code> взял новый файл из контекста, а сменившиеся ID показывают новый образ и контейнер. Одна строка журнала без сверки ID не различает перезапуск и замену контейнера.</p>
+</details>
+<p>Это наблюдение одного правила для файла с доступным для записи путём. Отдельное правило пересборки или монтирование в тот же путь меняют условия. Для опыта <a href="labs/compose-watch/compose-watch-lab.zip" download>скачайте архив с пятью файлами</a>, распакуйте их в один каталог, перейдите в него в терминале Bash и выполните <code>bash run.sh</code>. Если книга уже распакована на вашем компьютере, вместо скачивания можно скопировать пять файлов напрямую из существующего каталога <code>docker/labs/compose-watch/</code> в свой каталог. Нужны локальный Docker через Unix-сокет и подготовленный образ <code>alpine:latest</code> либо совместимый локальный образ с <code>/bin/sh</code>, <code>cat</code>, <code>sleep</code>, <code>stat</code>, <code>mkdir</code> и <code>rmdir</code>, заданный переменной <code>BASE_IMAGE</code>. Сценарий создаёт отдельный временный проект и при завершении удаляет созданные им контейнеры и теги образов; сборочный кэш он не очищает. Точную семантику своей версии сверяйте в <a href="https://docs.docker.com/reference/compose-file/develop/">спецификации Compose Develop</a> и <a href="https://docs.docker.com/compose/how-tos/file-watch/">руководстве Compose Watch</a>.</p>
 <h2>Устойчивое продолжение и несколько машин</h2>
 <p>Перед новым опытом сохраняют исходный Compose-файл, безопасные параметры его нормализованного представления, image identity и контрольное значение счётчика. Если конфигурация испорчена, исправляют её в том же проекте; не меняют имя, чтобы скрыть старые объекты. При переносе на другой компьютер восстанавливают тот же договор данных, но осознают, что новый Engine имеет самостоятельные объекты.</p>
 <p>Compose на одном Engine не предоставляет автоматический распределённый планировщик работ, scheduler, согласование общего решения между узлами, consensus или отказоустойчивость диска. Для задач нескольких узлов нужны дополнительные механизмы. Знакомые сервисные имена и YAML в Kubernetes не делают обе системы взаимозаменяемыми: устройство управления желаемым состоянием будет отдельным предметом.</p>
