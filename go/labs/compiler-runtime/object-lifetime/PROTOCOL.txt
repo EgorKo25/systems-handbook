@@ -1,0 +1,10 @@
+go version go1.27.3 linux/amd64
+./main.go:19:6: cannot inline newEntry: marked go:noinline
+./main.go:20:9: &Entry{...} escapes to heap in newEntry:
+./main.go:20:9: &Entry{...} escapes to heap
+go1.27.3 linux/amd64 sizeof(Entry)=40 entries=32768
+stage allocs_33_49 frees_33_49 live_B free_B released_B
+baseline 30 0 81992 65536 7708672
+held 32814 0 1665536 32768 6119424
+dropped 32814 32768 93888 1720320 6053888
+scavenged 32814 32768 93840 0 7774208

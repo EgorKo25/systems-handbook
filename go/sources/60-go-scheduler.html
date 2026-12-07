@@ -1,0 +1,63 @@
+<header><h1>60. Планировщик Go: от ожидания на канале до продолжения горутины</h1><p>Получатель остановился на пустом канале. Отправитель передал ему число, а строка после чтения выполнится только тогда, когда Go снова запустит получателя. Проследим эти переходы в Go 1.27.3 на Linux/amd64.</p></header>
+
+<h2 id="60-go-scheduler-section-1">Кто исполняет горутину</h2>
+<p>У горутины есть стек и место, с которого можно продолжить выполнение. В runtime эта запись называется G (тип <code>g</code>). Стек может расти и перемещаться, пока компилятор и runtime сохраняют сведения о его указателях. Как устроены стек, его карты и точки безопасности, разобрано в <a href="#51-go-abi-section-7">главе 51, §§7–11</a>.</p>
+<p>M (тип <code>m</code>) представляет поток ОС. Ядро даёт ему процессорное время. Чтобы этот поток исполнял пользовательский Go-код горутины, ему нужен P (тип <code>p</code>) — набор ресурсов runtime, в том числе локальная очередь готовых G и состояние аллокатора. Планировщик Go выбирает G, связывает её с M, у которого есть P, и возобновляет выполнение на стеке выбранной G. Как появились первый поток <code>m0</code>, его служебная G <code>g0</code> с системным стеком и первая пользовательская горутина, показано в <a href="#53-go-elf-loader-section-10">главе 53, §10</a>.</p>
+<p><code>GOMAXPROCS=1</code> оставляет один P. В каждый момент пользовательский Go-код может выполнять только одна G. У процесса при этом могут быть другие потоки ОС, например для обслуживания runtime или заблокированного системного вызова.</p>
+
+<h2 id="60-go-scheduler-section-2">Получатель стоит в очереди канала</h2>
+<pre><code>data := make(chan int)
+go func() {
+    value := &lt;-data
+    use(value)
+}()
+// Отправитель дошёл до этой строки после парковки получателя.
+data &lt;- 42</code></pre>
+<p>Здесь <code>use</code> обозначает действие после чтения, а комментарий задаёт условие разбора. Для этого пути нужно, чтобы получатель первым дошёл до пустого небуферизованного канала. Сама конструкция <code>go</code> такого порядка не задаёт.</p>
+<p>В <code>chanrecv</code> runtime берёт блокировку канала. Когда отправителя ещё нет, он добавляет в <code>recvq</code> запись <code>sudog</code> с получающей G и местом для результата. Затем <code>gopark</code> передаёт управление <code>park_m</code> на системном стеке потока. <code>park_m</code> переводит G из <code>running</code> в <code>waiting</code> и отвязывает её от M. После этого <code>chanparkcommit</code> отпускает блокировку канала. Поэтому отправитель, который возьмёт блокировку и заберёт запись из <code>recvq</code>, найдёт уже припаркованную G. M с P может через планировщик взять другую работу.</p>
+<p>Когда другая G выполняет <code>data &lt;- 42</code>, <code>chansend</code> находит получателя в <code>recvq</code>. Путь через <code>send</code> передаёт число в место для результата и вызывает <code>goready</code>. Внутри <code>ready</code> переводит получателя из <code>waiting</code> в <code>runnable</code> и помещает его среди готовых. Значение уже передано. Вызов <code>use</code> ещё впереди.</p>
+
+<figure id="go60-receiver-states" aria-labelledby="go60-receiver-caption">
+<figcaption id="go60-receiver-caption">Три перехода одной G при чтении пустого канала</figcaption>
+<ol>
+<li><code>running → waiting</code>. Получатель ставит запись в <code>recvq</code> и паркуется. Его исполнение остановлено до передачи.</li>
+<li><code>waiting → runnable</code>. Отправитель забирает запись из <code>recvq</code>, передаёт 42 и делает получателя готовым. Теперь G может быть выбрана планировщиком.</li>
+<li><code>runnable → running</code>. Планировщик выбирает получателя. Поток с P продолжает G, чтение возвращает 42, после чего вызывается <code>use(42)</code>.</li>
+</ol>
+</figure>
+<p>Эта схема описывает чтение из примера. В программе бывают и другие переходы. Например, вытесненная горутина может вернуться из <code>running</code> в <code>runnable</code> без ожидания события.</p>
+
+<h2 id="60-go-scheduler-section-3">Где ждут готовые G</h2>
+<p>У P есть локальная очередь <code>runq</code> и отдельный слот <code>runnext</code> для предпочтительного следующего кандидата. <code>ready</code> передаёт получателя в <code>runqput</code> текущего P. Запрос от <code>goready</code> допускает постановку в <code>runnext</code>. При замене кандидата прежняя G идёт в обычную очередь. При переполнении локальной очереди <code>runqputslow</code> переносит часть работы вместе с добавляемой G в общую очередь <code>sched.runq</code>.</p>
+<p><code>findRunnable</code> периодически заглядывает в общую очередь даже при наличии локальной работы. Иначе горутины, которые добавляют новые G только локально, могли бы надолго занять P. На обычном пути <code>runqget</code> проверяет <code>runnext</code> и локальную очередь. Если локально работы нет, планировщик может забрать группу G из общей очереди. При нескольких P он также может брать готовые G из очередей других P.</p>
+<p>Когда получатель выбран, <code>execute</code> связывает его с M и переводит из <code>runnable</code> в <code>running</code>. Состояние <code>running</code> здесь означает, что G назначена на поток и может исполняться. Если ядро вытеснит этот поток, один лишь статус G этого не покажет. По <code>runnext</code> или порядку добавления работ в разных очередях нельзя выводить гарантированный порядок запуска двух готовых G. Если результат одной нужен другой, задайте этот порядок операцией синхронизации, как передача по <code>data</code> в примере.</p>
+
+<h2 id="60-go-scheduler-section-4">Что меняется при ожидании сокета</h2>
+<p>У канала причину ожидания устраняет отправитель, получатель или закрытие канала. Для чтения из неблокирующего сокета, зарегистрированного в сетевом опросчике runtime, условие другое. Если <code>read</code> вернул <code>EAGAIN</code>, <code>internal/poll</code> ожидает готовность дескриптора. В <code>netpollblock</code> runtime может припарковать G через <code>gopark</code>, оставив ожидание в записи дескриптора <code>pollDesc</code>.</p>
+<p>На Linux события готовности приходят через epoll. <code>netpollready</code> собирает ожидающие G, для которых пришло событие. Планировщик переводит их в <code>runnable</code>. Когда G снова получит M с P, <code>internal/poll</code> повторит чтение, которое до ожидания вернуло <code>EAGAIN</code>. Событие готовности сообщает, когда стоит повторить операцию. Байты возвращает сама операция чтения.</p>
+<p>Если в примере интересует, какие объекты остаются достижимыми, пока получатель ждёт, найдите ожидающую горутину в <a href="#54-go-memory-gc-section-7">разборе mark и sweep в главе 54, §7</a>.</p>
+
+<h2 id="60-go-scheduler-section-5">Проверить переходы</h2>
+<p>В <a href="labs/compiler-runtime/fixtures/ch60/wait_test.go">исходнике опыта <code>wait_test.go</code></a> отправитель вызывает <code>synctest.Wait()</code> перед передачей <code>42</code>. Получатель внутри той же тестовой группы до передачи может заблокироваться только на чтении <code>&lt;-data</code>. Канал создан внутри группы, поэтому <code>synctest.Wait()</code> возвращается после этой блокировки. Тест записывает работу планировщика через <code>runtime/trace</code> и проверяет, что получатель прочитал <code>42</code>.</p>
+<p>Запустите команды из корня распакованной копии книги. Нужен Go 1.27.3 для Linux/amd64, доступный как <code>go</code>, и право записи во временный каталог. В новом каталоге команды создают <code>cache</code> для кэша сборки и <code>tmp</code> для временных файлов Go. В этот же каталог попадает копия исходника. Тест создаёт там <code>wait.trace</code> и отказывает, если этот файл уже существует.</p>
+<pre><code>lab=$(mktemp -d) || exit 1
+cp go/labs/compiler-runtime/fixtures/ch60/wait_test.go "$lab/" || exit 1
+(
+  cd "$lab" || exit 1
+  mkdir cache tmp || exit 1
+  export GOCACHE="$PWD/cache" TMPDIR="$PWD/tmp" GOTMPDIR="$PWD/tmp"
+  export GOENV=off GOWORK=off GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off CGO_ENABLED=0 GOAMD64=v1
+  go version || exit 1
+  go test -c -o wait.test wait_test.go || exit 1
+  GOMAXPROCS=1 ./wait.test -test.v || exit 1
+  go tool trace -d=parsed wait.trace &gt; wait-parsed.txt
+) || exit 1
+printf '%s\n' "$lab/wait-parsed.txt"</code></pre>
+<p>После <code>PASS</code> откройте <code>wait-parsed.txt</code> по напечатанному пути. Найдите <code>Category="scheduler.wait"</code> и отметку <code>before-receive</code>. Поле <code>G</code> этой строки даёт ID получателя. В событиях <code>StateTransition</code> ищите этот ID в поле <code>GoID</code>.</p>
+<ol>
+<li>Получатель переходит <code>Running-&gt;Waiting</code> с причиной <code>chan receive</code>. Стек указывает на чтение <code>&lt;-data</code>.</li>
+<li>После отметки <code>send=42</code> идёт <code>Waiting-&gt;Runnable</code>. Здесь <code>G</code> указывает на отправителя, а <code>GoID</code> — на получателя, которого он сделал готовым.</li>
+<li>После <code>Runnable-&gt;Running</code> тот же получатель отмечает <code>received=42</code>.</li>
+</ol>
+<p>Опыт проверяет порядок событий для одного получателя на <code>P=0</code>. ID и отметки времени относятся к отдельному запуску. По этим событиям нельзя установить, в какой очереди стояла готовая G, сколько потоков ОС создал процесс или в каком порядке планировщик выберет две готовые G. Длительности в опыте не сравниваются.</p>
+<p>Реализация Go 1.27.3. <a href="https://github.com/golang/go/blob/go1.27.3/src/runtime/HACKING.md">Роли G, M и P</a>, <a href="https://github.com/golang/go/blob/go1.27.3/src/runtime/runtime2.go">Состояния G</a>, <a href="https://github.com/golang/go/blob/go1.27.3/src/runtime/proc.go">Парковка, очереди и запуск</a>, <a href="https://github.com/golang/go/blob/go1.27.3/src/runtime/chan.go">Операции канала</a>, <a href="https://github.com/golang/go/blob/go1.27.3/src/runtime/netpoll.go">Сетевой опросчик</a>, <a href="https://github.com/golang/go/blob/go1.27.3/src/internal/poll/fd_unix.go">Повтор чтения</a>.</p>

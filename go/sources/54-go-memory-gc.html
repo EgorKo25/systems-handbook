@@ -266,6 +266,43 @@ func main() {
 <p>Если main первой дойдёт до отправки, она может ждать получателя: это другая ветвь runtime с очередью отправки. Если gate закроется до ожидания на нём, этот приём не задержит получателя. Правила передачи и результат программы остаются, но нарисованный порядок событий менять необходимо. Для буферизованного канала появляются слоты и другие условия продвижения — эта сцена их не изображает.</p>
 <p>Первичные определения: <a href="https://go.dev/ref/mem#chan">согласование через каналы в модели памяти Go</a>; выбранная реализация: <a href="https://github.com/golang/go/blob/go1.27.3/src/runtime/chan.go">chan.go, send/sendDirect</a> и <a href="https://github.com/golang/go/blob/go1.27.3/src/runtime/proc.go">proc.go, ready/execute</a>. Сведения о живости ссылок уже разобраны в <a href="#51-go-abi">главе ABI</a>.</p>
 </figure>
+<h3 id="54-go-memory-gc-object-lifetime">Один объект от выделения до освобождения слота</h3>
+<p>Программа добавляет запись в начало списка. Глобальный указатель <code>current</code> хранит начало, а поле <code>next</code> связывает записи. Проследим последнюю добавленную запись X.</p>
+<pre><code>type Entry struct {
+    next *Entry
+    tag  [32]byte
+}
+
+var current *Entry
+
+//go:noinline
+func newEntry(next *Entry) *Entry {
+    return &amp;Entry{next: next}
+}
+
+// Добавление: current = newEntry(current)
+// Отказ от списка: current = nil</code></pre>
+<ol>
+<li><strong>Функция возвращает адрес.</strong> X понадобится после возврата <code>newEntry</code>. Go 1.27.3 с <code>-m=2</code> сообщает <code>&amp;Entry{...} escapes to heap</code>. На Linux/amd64 указатель и метка занимают 8 и 32 байта. Для 40-байтового X <code>mallocgcSmallScanNoHeader</code> берёт 48-байтовый слот из span класса 5, то есть из группы страниц, разбитой на слоты этого размера. Аллокатор ищет свободное место через локальный кэш <code>mcache</code>. Он использует вариант <code>scan</code>, поскольку сборщику понадобится читать <code>next</code>.</li>
+<li><strong>Адрес попадает в корень.</strong> До присваивания <code>current</code> ведёт к прежней голове, а возвращённый адрес X нужен вызывающей функции для предстоящей записи. После присваивания путь от глобального корня идёт через <code>current → X → прежняя голова</code>. Маркировщик обходит граф от корней и при сканировании записи следует по <code>next</code>. Если X выделен во время маркировки, runtime отмечает его сразу, пока указательные поля ещё нулевые. Пока идёт маркировка, барьер записи сохраняет видимость нужных ссылок для маркировщика, когда программа меняет <code>current</code> или <code>next</code>.</li>
+<li><strong>Sweep освобождает слот.</strong> Пусть <code>current = nil</code> выполнено до начала нового цикла и других живых ссылок на список нет. В этом цикле сборщик не найдёт X. При sweep runtime переводит отметки уцелевших объектов в карту занятости. Если в span остались живые соседи, аллокатор может снова занять освободившийся слот подходящим объектом.</li>
+<li><strong>Свободные страницы можно вернуть ОС.</strong> Когда опустевший span возвращается в распределитель страниц, страницы снова доступны для размещений в куче. Отдельная работа runtime, scavenging, сообщает ОС о свободных страницах. В локальном опыте после сброса списка из 32 768 записей счётчик освобождений в корзине 33–48 байт вырос на 32 768. После <code>debug.FreeOSMemory()</code> учтённый runtime объём возвращённых страниц вырос ещё на 1 720 320 байт. Первый счётчик относится к выделениям всей кучи данного размера. Второй относится к страницам всей кучи и может включать страницы за пределами списка.</li>
+</ol>
+<p>Реализация Go 1.27.3 описана в исходниках <a href="https://github.com/golang/go/blob/go1.27.3/src/runtime/malloc.go">выбора слота</a>, <a href="https://github.com/golang/go/blob/go1.27.3/src/runtime/mgcsweep.go">обновления карты занятости при sweep</a> и <a href="https://github.com/golang/go/blob/go1.27.3/src/runtime/mgcscavenge.go">возврата страниц</a>.</p>
+<p>Скачайте <a href="labs/compiler-runtime/object-lifetime/main.go" download>main.go</a> и <a href="labs/compiler-runtime/object-lifetime/PROTOCOL.txt">протокол запуска</a>. Откройте каталог с загруженным исходником. Нужны Bash, команда <code>env</code> и Go 1.27.3 на Linux/amd64. Если нужного <code>go</code> нет в PATH, подставьте его полный путь в обе команды. Команда собирает программу из одного файла и запускает её.</p>
+<pre><code>(
+  set -e
+  [ "$(env -u GOROOT GOENV=off GOTOOLCHAIN=local go version)" = 'go version go1.27.3 linux/amd64' ]
+  scratch=$(mktemp -d)
+  trap 'rm -rf -- "$scratch"' EXIT
+  mkdir "$scratch/cache" "$scratch/tmp"
+  env -u GOROOT GOENV=off GOTOOLCHAIN=local GOWORK=off GOPROXY=off GOSUMDB=off \
+    GOFLAGS= GOEXPERIMENT= CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOAMD64=v1 \
+    GOGC=off GOMEMLIMIT=off GOMAXPROCS=2 GODEBUG= \
+    GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" \
+    go run -p 2 -trimpath -gcflags=-m=2 main.go
+)</code></pre>
+<p>Сначала выводится диагностика компилятора, затем версия runtime, размер записи и снимки <code>baseline</code>, <code>held</code>, <code>dropped</code>, <code>scavenged</code>. Счётчики относятся ко всей куче, а точные значения зависят от запуска. Снимки снимаются между циклами GC. После сброса списка сравните число освобождений в корзине 33–48 байт между <code>held</code> и <code>dropped</code>, затем объём возвращённых страниц между <code>dropped</code> и <code>scavenged</code>.</p>
 <h2>Green Tea в проверенной версии</h2>
 <p>Green Tea включён по умолчанию в Go 1.27.3 и накапливает обнаруженные объекты по span: marks показывают обнаружение, scans — уже обработанные; очередь span и сравнение этих наборов позволяют обходить несколько соседних объектов вместе. Например, marks={1,3,4}, scans={1} требует обработать 3 и 4, не 1 заново. Соседство может улучшить доступ к данным и метаданным, но выигрыш зависит от графа. Это поясняющий набор номеров, не запись реальных runtime-адресов нашего процесса. Точная организация закреплена <a href="https://github.com/golang/go/blob/go1.27.3/src/runtime/mgcmark_greenteagc.go">исходником Green Tea</a>; allocator — <a href="https://github.com/golang/go/blob/go1.27.3/src/runtime/malloc.go">malloc.go</a>, барьер — <a href="https://github.com/golang/go/blob/go1.27.3/src/runtime/mbarrier.go">mbarrier.go</a>.</p>
 <h2>Какая ссылка потерялась бы без барьера</h2>
