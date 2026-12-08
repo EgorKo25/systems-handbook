@@ -10,6 +10,31 @@
     // All reading links remain usable with storage disabled.
   }
 
+  const catalog = document.querySelector('#catalog');
+  const directions = [...document.querySelectorAll('[data-direction]')];
+
+  function showDirection(focus) {
+    let target;
+    try {
+      target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    } catch {
+      target = null;
+    }
+    const selected = target?.closest('[data-direction]');
+    catalog.hidden = Boolean(selected);
+    for (const direction of directions) direction.hidden = direction !== selected;
+    if (!focus && !selected) return;
+
+    const destination = selected === target ? selected.querySelector('h2') : target;
+    if (destination) {
+      destination.focus({ preventScroll: true });
+      destination.scrollIntoView();
+    }
+  }
+
+  window.addEventListener('hashchange', () => showDirection(true));
+  showDirection(false);
+
   function update(route) {
     const pending = route.stages.find(stage => !stage.input.checked);
     const completed = route.stages.filter(stage => stage.input.checked).length;

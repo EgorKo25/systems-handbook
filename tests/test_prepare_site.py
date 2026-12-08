@@ -54,7 +54,7 @@ class ExportTests(unittest.TestCase):
         self.write("cache/labs/private-untracked.txt", "must remain local")
 
     def test_export_includes_only_roadmap_reader_files(self):
-        expected = {"index.html", "roadmaps.css", "roadmaps.js"}
+        expected = {"index.html", "roadmaps.css", "roadmaps.js", "route-sketches.webp"}
         for name in expected | {"working-notes.txt"}:
             self.write(f"roadmaps/{name}", name)
         subprocess.run(["git", "-C", str(self.source), "add", "roadmaps"], check=True)

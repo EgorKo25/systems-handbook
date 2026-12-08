@@ -3,169 +3,62 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Учебные маршруты · Техатлас</title>
+  <title>Учебные направления · Техатлас</title>
   <link rel="stylesheet" href="roadmaps.css">
   <script defer src="roadmaps.js"></script>
 </head>
 <body>
-  <a class="skip" href="#routes">Перейти к списку маршрутов</a>
+  <a class="skip" href="#routes">Перейти к направлениям</a>
   <header class="site-header">
-    <div class="wrap"><a class="brand" href="../index.html">Техатлас</a><span class="crumb">Учебные маршруты</span></div>
+    <div class="wrap"><a class="brand" href="../index.html">Техатлас</a><a class="crumb" href="#routes">Учебные направления</a></div>
   </header>
   <main class="wrap">
-    <header class="hero">
-      <h1>Учебные маршруты</h1>
-      <p>Выберите задачу, откройте главы по порядку и выполните упражнения по ходу чтения. Отмеченные этапы сохраняются в этом браузере.</p>
-    </header>
     <p id="local-progress-note" class="storage-note" role="status" hidden>Хранилище браузера недоступно. Отметки доступны до перезагрузки страницы.</p>
-    <nav id="routes" class="route-index" aria-label="Список маршрутов" tabindex="-1">
-      <div><h2>Код и устройство компьютера</h2>
-        <ul>
-          <li><a href="#systems"><span>Процессор, ОС и Linux</span></a></li>
-          <li><a href="#go"><span>Go</span></a></li>
-          <li><a href="#rust"><span>Rust</span></a></li>
-          <li><a href="#frontend"><span>Frontend</span></a></li>
-        </ul></div>
-      <div><h2>Сети, сборка и эксплуатация</h2>
-        <ul>
-          <li><a href="#networks"><span>Сети</span></a></li>
-          <li><a href="#delivery"><span>Собрать и выпустить программу</span></a></li>
-          <li><a href="#containers"><span>Развернуть сервис в контейнерах</span></a></li>
-          <li><a href="#infrastructure"><span>Управлять инфраструктурой и наблюдать за ней</span></a></li>
-        </ul></div>
-      <div><h2>Данные и прикладная практика</h2>
-        <ul>
-          <li><a href="#data"><span>Базы данных и кэш</span></a></li>
-          <li><a href="#storage"><span>Объектное и распределённое хранение</span></a></li>
-          <li><a href="#practicum"><span>Сквозной практикум</span></a></li>
-          <li><a href="#one-c"><span>1С <small>В подготовке</small></span></a></li>
-        </ul></div>
-    </nav>
-    <section class="route" id="systems" aria-labelledby="systems-title" data-route>
-      <h2 id="systems-title">Процессор, ОС и Linux</h2>
-      <p class="route-summary">Проследите путь от машинной команды до файла и работающей службы. Разберите состояние на каждом уровне, затем повторите наблюдение в Linux и Bash.</p>
-      <ul class="volume-links" aria-label="Полные тома и курсы маршрута"><li><a href="../computer-architecture/index.html">Архитектура компьютера</a></li><li><a href="../operating-systems/index.html">Операционные системы</a></li><li><a href="../linux/index.html">Linux</a></li><li><a href="../bash/index.html">Bash</a></li></ul>
+    <div id="catalog">
+      <header class="hero">
+        <h1>Учебные направления</h1>
+        <p>Выберите, чем хотите заняться. Главы из одной книги могут входить в разные направления. Внутри каждого готового направления есть задания с проверяемым результатом.</p>
+      </header>
+      <nav id="routes" aria-label="Все учебные направления" tabindex="-1">
+        <ul class="route-index">
+          <li><a class="tile tile-frontend" href="#frontend"><span class="tile-art" aria-hidden="true"></span>
+            <div class="tile-copy"><h2>Магия фронтенда</h2><p>Сделайте HTML-страницу, откройте её в браузере и измените результат.</p></div></a></li>
+          <li><a class="tile tile-documents" href="#documents"><span class="tile-art" aria-hidden="true"></span>
+            <div class="tile-copy"><h2>Документы как искусство</h2><p>Напишите инструкцию, по которой другой человек сможет повторить опыт.</p></div></a></li>
+          <li><a class="tile tile-go" href="#go"><span class="tile-art" aria-hidden="true"></span>
+            <div class="tile-copy"><h2>Go и современная микросервисная архитектура</h2><p>Соберите учебный HTTP-сервис и проследите его путь от кода до запуска.</p></div></a></li>
+          <li><a class="tile tile-systems" href="#systems"><span class="tile-art" aria-hidden="true"></span>
+            <div class="tile-copy"><h2>Соберите свой процессор</h2><p>Добавьте инструкцию, напишите программу и проследите запись байтов в память.</p></div></a></li>
+          <li><a class="tile tile-rust" href="#rust"><span class="tile-art" aria-hidden="true"></span>
+            <div class="tile-copy"><h2>Rust и владение данными</h2><p>Исправьте счётчик заявок и сохраните доступ к данным после вызова функции.</p></div></a></li>
+          <li><a class="tile tile-data" href="#data"><span class="tile-art" aria-hidden="true"></span>
+            <div class="tile-copy"><h2>Данные, которые переживают сбои</h2><p>Сохраните версии, отработайте отказ и прочитайте восстановленные данные.</p></div></a></li>
+          <li><a class="tile tile-delivery" href="#delivery"><span class="tile-art" aria-hidden="true"></span>
+            <div class="tile-copy"><h2>Выпуск, который можно откатить</h2><p>Проведите изменение через сборку, проверку и выкладку в кластер.</p></div></a></li>
+          <li><a class="tile tile-practicum" href="#practicum"><span class="tile-art" aria-hidden="true"></span>
+            <div class="tile-copy"><h2>Дежурство по сервису</h2><p>Установите, где перестал работать запрос, и подтвердите восстановление.</p></div></a></li>
+          <li><a class="tile tile-one-c" href="#one-c"><span class="tile-art" aria-hidden="true"></span>
+            <div class="tile-copy"><small>В подготовке</small><h2>1С и складской учёт</h2><p>Проведите поступление и сверьте движения документа с остатками.</p></div></a></li>
+        </ul>
+      </nav>
+    </div>
+    <section class="route" id="frontend" aria-labelledby="frontend-title" data-direction data-route>
+      <header class="route-header">
+        <a class="back" href="#routes">← Все направления</a>
+        <h2 class="route-title" id="frontend-title" tabindex="-1">Магия фронтенда</h2>
+        <p class="route-summary">Создайте первую HTML-страницу, откройте её в браузере и измените текст. Опубликованный маршрут начинается с HTML и самостоятельной практики.</p>
+        <ul class="volume-links" aria-label="Тома и курсы направления"><li><a href="../frontend-route/index.html">Маршрут Frontend</a></li></ul>
+      </header>
       <div class="route-info" hidden><output aria-live="polite"></output><a data-next-link hidden></a></div>
       <ol class="stages">
-        <li class="stage" id="systems-ca-02-signals-gates"><div>
-          <h3>Разряды и инструкции</h3>
-          <p class="goal">Связать двоичные операции с тем, как процессор меняет регистры и память.</p>
-          <ul aria-label="Чтение"><li><a href="../computer-architecture/index.html#ca-02-signals-gates">Логические элементы и сумматор</a></li><li><a href="../computer-architecture/index.html#ca-08-instruction-cycle">Выборка, декодирование и исполнение</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> Отметьте, между какими разрядами проходит перенос при сложении 43 + 1. Сверьте результат в двоичной записи.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Разряды и инструкции">Пройдено</label>
-        </div></li>
-        <li class="stage" id="systems-lesson-cpu"><div>
-          <h3>Первая программа и своя команда</h3>
-          <p class="goal">Различить вычисление в регистре и запись в память. Увидеть, как таблица команд задаёт смысл машинного кода.</p>
-          <ul aria-label="Чтение"><li><a href="../computer-architecture/labs/cpu-studio/assembly-course.html#lesson-cpu">Ассемблер · первая программа</a></li><li><a href="../computer-architecture/labs/cpu-studio/index.html">CPU Studio · конструктор процессора</a></li><li><a href="../computer-architecture/labs/cpu-studio/assembly-course.html#instruction">Добавить команду и проверить её действие</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> В программе 42 → 43 пройдите три шага до 43 в R0 и четвёртый до записи по 0x80. В конструкторе добавьте команду и проверьте по шагам её действие.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Первая программа и своя команда">Пройдено</label>
-        </div></li>
-        <li class="stage" id="systems-x86-nasm-call-ret"><div>
-          <h3>Вызов функции в NASM x86-64</h3>
-          <p class="goal">Проследить, какой адрес CALL сохраняет в стеке и куда RET передаёт управление.</p>
-          <ul aria-label="Чтение"><li><a href="../computer-architecture/labs/cpu-studio/assembly-course.html#x86-nasm-call-ret">Куда возвращается RET в Linux x86-64</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> В листинге найдите метку resume. Для INPUT = 4 вычислите результат функции, затем сверьте код завершения программы с расчётом по шагам главы.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Вызов функции в NASM x86-64">Пройдено</label>
-        </div></li>
-        <li class="stage" id="systems-os-03-program-process-thread"><div>
-          <h3>Процесс, системный вызов и файл</h3>
-          <p class="goal">Понять, как программа обращается к ядру и где оно хранит позицию чтения.</p>
-          <ul aria-label="Чтение"><li><a href="../operating-systems/index.html#os-03-program-process-thread">Программа, процесс и поток</a></li><li><a href="../operating-systems/index.html#os-05-syscalls-exceptions">Вход в ядро</a></li><li><a href="../operating-systems/index.html#os-18-open-files">Открытые файлы и общая позиция чтения</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> Нарисуйте дескриптор, открытое описание и объект файла. Для двух чтений по два байта укажите, где позиция сначала станет 2, а затем 4.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Процесс, системный вызов и файл">Пройдено</label>
-        </div></li>
-        <li class="stage" id="systems-15-observation"><div>
-          <h3>Наблюдения в Linux</h3>
-          <p class="goal">Связать состояние процесса или файла с наблюдаемыми признаками.</p>
-          <ul aria-label="Чтение"><li><a href="../linux/index.html#15-observation">Как читать состояние системы</a></li><li><a href="../linux/index.html#17-experiments">Шестнадцать автономных опытов</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> Выберите опыт из автономной главы. До запуска предскажите результат, затем запишите наблюдение и объясните его состоянием ядра.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Наблюдения в Linux">Пройдено</label>
-        </div></li>
-        <li class="stage" id="systems-04-quoting-and-expansions"><div>
-          <h3>Сценарии Bash</h3>
-          <p class="goal">Предсказывать аргументы, разделять потоки и читать результат завершения.</p>
-          <ul aria-label="Чтение"><li><a href="../bash/index.html#04-quoting-and-expansions">Кавычки и подстановки</a></li><li><a href="../bash/index.html#07-pipelines-streams">Конвейеры и потоки</a></li><li><a href="../bash/index.html#18-practice-and-reference">Автономная практика Bash</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> Сравните раскрытие шаблона в кавычках и без кавычек, затем проверьте в опыте, какие аргументы получила команда.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Сценарии Bash">Пройдено</label>
-        </div></li>
-      </ol>
-      <a class="back" href="#routes">К списку маршрутов ↑</a>
-    </section>
-    <section class="route" id="go" aria-labelledby="go-title" data-route>
-      <h2 id="go-title">Go</h2>
-      <p class="route-summary">Соберите программу, проверьте её входные данные и проследите, как цепочка сборки и среда исполнения влияют на результат.</p>
-      <ul class="volume-links" aria-label="Полные тома и курсы маршрута"><li><a href="../go/index.html">Go</a></li></ul>
-      <div class="route-info" hidden><output aria-live="polite"></output><a data-next-link hidden></a></div>
-      <ol class="stages">
-        <li class="stage" id="go-14-build-process"><div>
-          <h3>Сборка пакета</h3>
-          <p class="goal">Проследить путь от исходников и зависимостей до исполняемого файла.</p>
-          <ul aria-label="Чтение"><li><a href="../go/index.html#14-build-process">От пакета к исполняемому файлу</a></li><li><a href="../go/index.html#15-dependencies">Выбор и проверка версий модулей</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> Соберите пример главы и выпишите его входные пакеты. Сравните версию инструмента Go и сведения о сборке готового файла.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Сборка пакета">Пройдено</label>
-        </div></li>
-        <li class="stage" id="go-63-go-check-json"><div>
-          <h3>Проверка входных данных</h3>
-          <p class="goal">Отличать корректную запись от опечатки в поле JSON и неполного чтения потока.</p>
-          <ul aria-label="Чтение"><li><a href="../go/index.html#63-go-check-json">Как проверить входной JSON</a></li><li><a href="../go/index.html#64-go-read-full-record">Как дочитать запись из потока</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> Сравните режимы проверки JSON. Опечатка nmae проходит в обычном режиме и отклоняется в строгом. Затем проверьте, что полный поток даёт ABCD и WXYZ, а обрезанная запись возвращает ошибку.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Проверка входных данных">Пройдено</label>
-        </div></li>
-        <li class="stage" id="go-49-go-ssa"><div>
-          <h3>Исполнение программы</h3>
-          <p class="goal">Найти, где компилятор меняет представление кода и что происходит с ожидающей горутиной.</p>
-          <ul aria-label="Чтение"><li><a href="../go/index.html#49-go-ssa">SSA и лишняя проверка границ</a></li><li><a href="../go/index.html#60-go-scheduler">Планировщик Go и ожидание на канале</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> По примеру с каналом отметьте момент ожидания и событие, после которого горутина снова может выполняться.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Исполнение программы">Пройдено</label>
-        </div></li>
-        <li class="stage" id="go-65-go-embed-resource"><div>
-          <h3>Ресурс и проверка результата</h3>
-          <p class="goal">Определить, какие байты попали в бинарник и как подтвердить поведение готовой сборки.</p>
-          <ul aria-label="Чтение"><li><a href="../go/index.html#65-go-embed-resource">Как ресурс попадает в бинарник Go</a></li><li><a href="../go/index.html#20-checks-artifacts">Проверки, отчёты и артефакты</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> В опыте с go:embed измените message.txt после сборки и сравните вывод прежнего и заново собранного бинарников.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Ресурс и проверка результата">Пройдено</label>
-        </div></li>
-      </ol>
-      <a class="back" href="#routes">К списку маршрутов ↑</a>
-    </section>
-    <section class="route" id="rust" aria-labelledby="rust-title" data-route>
-      <h2 id="rust-title">Rust</h2>
-      <p class="route-summary">Исправьте счётчик готовых заявок, затем научитесь передавать текст функции и сохранять возможность использовать его после вызова.</p>
-      <ul class="volume-links" aria-label="Полные тома и курсы маршрута"><li><a href="../rust/index.html">Rust</a></li></ul>
-      <div class="route-info" hidden><output aria-live="polite"></output><a data-next-link hidden></a></div>
-      <ol class="stages">
-        <li class="stage" id="rust-rust-01-ready-queue"><div>
-          <h3>Счётчик готовых заявок</h3>
-          <p class="goal">Найти лишнее обновление счётчика и проверить точную границу префикса.</p>
-          <ul aria-label="Чтение"><li><a href="../rust/index.html#rust-01-ready-queue">Какие заявки готовы</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> Исправьте счётчик до ready=2. Проверьте пустой ввод, ожидающие заявки и строку, где ready: встречается внутри текста.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Счётчик готовых заявок">Пройдено</label>
-        </div></li>
-        <li class="stage" id="rust-rust-02-ownership"><div>
-          <h3>Владение текстом очереди</h3>
-          <p class="goal">Передать функции ссылку на строку, сохранив её у вызывающего кода.</p>
-          <ul aria-label="Чтение"><li><a href="../rust/index.html#rust-02-ownership">Кто владеет текстом очереди</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> Замените передачу String по значению на заимствование. После вызова выведите ready=2 и исходные строки очереди.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Владение текстом очереди">Пройдено</label>
-        </div></li>
-      </ol>
-      <a class="back" href="#routes">К списку маршрутов ↑</a>
-    </section>
-    <section class="route" id="frontend" aria-labelledby="frontend-title" data-route>
-      <h2 id="frontend-title">Frontend</h2>
-      <p class="route-summary">Создайте первую HTML-страницу, откройте её в браузере и измените текст. Опубликованный маршрут начинается с HTML и самостоятельной практики.</p>
-      <ul class="volume-links" aria-label="Полные тома и курсы маршрута"><li><a href="../frontend-route/index.html">Маршрут Frontend</a></li></ul>
-      <div class="route-info" hidden><output aria-live="polite"></output><a data-next-link hidden></a></div>
-      <ol class="stages">
-        <li class="stage" id="frontend-index"><div>
+        <li class="stage" id="frontend-index" tabindex="-1"><div>
           <h3>Первая HTML-карточка</h3>
           <p class="goal">Увидеть, как элементы h1 и p превращаются в заголовок и абзац.</p>
           <ul aria-label="Чтение"><li><a href="../frontend-route/index.html">Маршрут Frontend</a></li><li><a href="../frontend-route/html-card.html">HTML: заголовок и текст карточки</a></li></ul>
           <p class="exercise"><strong>Практика.</strong> Создайте card.html, откройте его в браузере и измените абзац в редакторе. Обновите страницу и сравните результат.</p>
           <label hidden><input type="checkbox" aria-label="Пройдено · Первая HTML-карточка">Пройдено</label>
         </div></li>
-        <li class="stage" id="frontend-practice"><div>
+        <li class="stage" id="frontend-practice" tabindex="-1"><div>
           <h3>Самостоятельная практика</h3>
           <p class="goal">Повторить разметку без готовых элементов и сохранить исходную работу.</p>
           <ul aria-label="Чтение"><li><a href="../frontend-route/html-card.html#practice">Самостоятельная практика</a></li></ul>
@@ -174,218 +67,234 @@
         </div></li>
       </ol>
       <p class="route-summary">Следующие этапы в подготовке. Адаптивная вёрстка, JavaScript и DOM, запросы и состояния интерфейса, итоговый мини-проект.</p>
-      <a class="back" href="#routes">К списку маршрутов ↑</a>
+      <div class="related"><h3>Связанные направления</h3><ul><li><a href="#documents">Документы как искусство</a></li><li><a href="#go">Go и современная микросервисная архитектура</a></li></ul></div>
     </section>
-    <section class="route" id="networks" aria-labelledby="networks-title" data-route>
-      <h2 id="networks-title">Сети</h2>
-      <p class="route-summary">Проследите пакет по звеньям сети и научитесь выбирать проверку, которая различает причины сбоя.</p>
-      <ul class="volume-links" aria-label="Полные тома и курсы маршрута"><li><a href="../networks/index.html">Сети</a></li></ul>
+    <section class="route" id="documents" aria-labelledby="documents-title" data-direction data-route>
+      <header class="route-header">
+        <a class="back" href="#routes">← Все направления</a>
+        <h2 class="route-title" id="documents-title" tabindex="-1">Документы как искусство</h2>
+        <p class="route-summary">Напишите инструкцию, по которой другой человек сможет проверить учебный выпуск, объяснить отказ и решить, стоит ли переключать трафик.</p>
+        <ul class="volume-links" aria-label="Тома и курсы направления"><li><a href="../practicum/index.html">Практикум</a></li><li><a href="../networks/index.html">Сети</a></li><li><a href="../git/index.html">Git</a></li></ul>
+      </header>
       <div class="route-info" hidden><output aria-live="polite"></output><a data-next-link hidden></a></div>
       <ol class="stages">
-        <li class="stage" id="networks-01-foundations"><div>
-          <h3>Запрос и Ethernet-кадр</h3>
-          <p class="goal">Отделить байты кадра от IP-пакета, который он несёт.</p>
-          <ul aria-label="Чтение"><li><a href="../networks/index.html#01-foundations">От запроса к ответу</a></li><li><a href="../networks/index.html#07-byte-autopsy">Один кадр по байтам</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> В учебном дампе выделите MAC-адреса, EtherType и начало вложенного IP-пакета.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Запрос и Ethernet-кадр">Пройдено</label>
+        <li class="stage" id="documents-P14-manual-release-section-1" tabindex="-1"><div>
+          <h3>Зафиксируйте исходные условия</h3>
+          <p class="goal">Читатель знает, какой выпуск он проверяет, где проходит проверка и когда надо остановиться.</p>
+          <ul aria-label="Чтение"><li><a href="../practicum/index.html#P14-manual-release-section-1">Практикум · заявка и исходные условия</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> Выберите учебный прокси и тестовую операцию. Запишите версию выпуска, адрес на стенде, нужные права, исходное состояние и условие возврата. Укажите, как читатель подтвердит каждую предпосылку.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Зафиксируйте исходные условия">Пройдено</label>
         </div></li>
-        <li class="stage" id="networks-04-ip-routing"><div>
-          <h3>Коммутаторы и маршрутизаторы</h3>
-          <p class="goal">Проследить, как сеть меняет путь после отказа канала.</p>
-          <ul aria-label="Чтение"><li><a href="../networks/index.html#04-ip-routing">Как выбирается путь</a></li><li><a href="../networks/index.html#24-rstp-link-failure">Перестроение дерева RSTP</a></li><li><a href="../networks/index.html#25-ospf-adjacency-lsdb">OSPFv2 и база состояния связей</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> По схеме RSTP сравните активные порты до и после обрыва. В схеме OSPF найдите соседей, между которыми установилась смежность.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Коммутаторы и маршрутизаторы">Пройдено</label>
+        <li class="stage" id="documents-P14-manual-release-section-4" tabindex="-1"><div>
+          <h3>Покажите два исхода проверки</h3>
+          <p class="goal">По инструкции можно отличить ответ проверки доступности от корректного результата операции.</p>
+          <ul aria-label="Чтение"><li><a href="../practicum/index.html#P14-manual-release-section-4">Практикум · отчёт и проверка кандидата</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> На учебном стенде запишите команду и фактический вывод для двух случаев: операция проходит и проверка доступности проходит, а операция возвращает неверный результат. Для каждого случая укажите ожидаемый вывод и решение о переключении.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Покажите два исхода проверки">Пройдено</label>
         </div></li>
-        <li class="stage" id="networks-05-transport"><div>
-          <h3>Имя, соединение и защита</h3>
-          <p class="goal">Разложить обращение к сайту на разрешение имени, установление соединения и защищённый обмен.</p>
-          <ul aria-label="Чтение"><li><a href="../networks/index.html#05-transport">Надёжная передача</a></li><li><a href="../networks/index.html#14-dns">DNS</a></li><li><a href="../networks/index.html#15-tls">TLS</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> Рассмотрите первое обращение к HTTPS-сайту по TCP, когда адрес ещё не известен. Запишите, что нужно получить перед установлением соединения, началом обмена по TLS и отправкой HTTP-запроса.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Имя, соединение и защита">Пройдено</label>
+        <li class="stage" id="documents-tlsdeep-diagnostics" tabindex="-1"><div>
+          <h3>Объясните, где произошёл отказ</h3>
+          <p class="goal">Схема показывает, какая часть запроса уже сработала и что именно осталось проверить.</p>
+          <ul aria-label="Чтение"><li><a href="../networks/index.html#tlsdeep-diagnostics">Сети · как последовательно объяснить отказ HTTPS</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> Нарисуйте путь от клиента через прокси к приложению. Подпишите, чем подтверждены DNS, TCP, TLS и ответ приложения. Рядом со схемой объясните, почему полученный HTTP-ответ ещё не доказывает, что операция выполнена правильно.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Объясните, где произошёл отказ">Пройдено</label>
         </div></li>
-        <li class="stage" id="networks-09-diagnostics"><div>
-          <h3>Расследование сбоя</h3>
-          <p class="goal">Выбрать наблюдение, после которого можно исключить одну из причин отказа.</p>
-          <ul aria-label="Чтение"><li><a href="../networks/index.html#09-diagnostics">Как расследовать сетевой сбой</a></li><li><a href="../networks/index.html#10-labs">Восемь начальных опытов</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> Повторите один опыт главы и запишите адрес, протокол, ожидаемый результат и фактическое наблюдение. Укажите, какую причину оно исключает.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Расследование сбоя">Пройдено</label>
+        <li class="stage" id="documents-06-diffs-section-1" tabindex="-1"><div>
+          <h3>Отдайте инструкцию на проверку</h3>
+          <p class="goal">Ревьюер видит, что изменилось, и может повторить проверку без устных подсказок.</p>
+          <ul aria-label="Чтение"><li><a href="../git/index.html#06-diffs-section-1">Git · сначала назвать два состояния</a></li><li><a href="../git/index.html#06-diffs-section-6">Git · проверить применимость и смысл</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> Сохраните инструкцию в Git и передайте ссылку на коммит. Попросите другого читателя повторить оба случая из исходного состояния. По его отчёту исправьте первый невоспроизводимый шаг и покажите правку в diff.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Отдайте инструкцию на проверку">Пройдено</label>
         </div></li>
       </ol>
-      <a class="back" href="#routes">К списку маршрутов ↑</a>
+      <div class="related"><h3>Связанные направления</h3><ul><li><a href="#frontend">Магия фронтенда</a></li><li><a href="#delivery">Выпуск, который можно откатить</a></li></ul></div>
     </section>
-    <section class="route" id="delivery" aria-labelledby="delivery-title" data-route>
-      <h2 id="delivery-title">Собрать и выпустить программу</h2>
-      <p class="route-summary">Пройдите от изменения в Git до артефакта, целостность которого можно проверить перед установкой.</p>
-      <p class="route-summary">Полезная подготовка · <a href="#go">Go</a>.</p>
-      <ul class="volume-links" aria-label="Полные тома и курсы маршрута"><li><a href="../git/index.html">Git</a></li><li><a href="../jenkins/index.html">Jenkins</a></li><li><a href="../gitlab/index.html">GitLab</a></li><li><a href="../sonarqube/index.html">SonarQube</a></li><li><a href="../nexus/index.html">Nexus Repository</a></li><li><a href="../artifactory/index.html">JFrog Artifactory</a></li></ul>
+    <section class="route" id="go" aria-labelledby="go-title" data-direction data-route>
+      <header class="route-header">
+        <a class="back" href="#routes">← Все направления</a>
+        <h2 class="route-title" id="go-title" tabindex="-1">Go и современная микросервисная архитектура</h2>
+        <p class="route-summary">Соберите учебный HTTP-сервис и проверьте его от исходников до ответа клиенту. На отдельных примерах научитесь упаковывать Go-программу в образ, измерять запросы и возвращать рабочий выпуск. Маршрут разбирает работу одного сервиса, без развёртывания системы микросервисов.</p>
+        <ul class="volume-links" aria-label="Тома и курсы направления"><li><a href="../go/index.html">Go</a></li><li><a href="../practicum/index.html">Практикум</a></li><li><a href="../docker/index.html">Docker</a></li><li><a href="../prometheus/index.html">Prometheus</a></li><li><a href="../gitlab/index.html">GitLab</a></li></ul>
+      </header>
       <div class="route-info" hidden><output aria-live="polite"></output><a data-next-link hidden></a></div>
       <ol class="stages">
-        <li class="stage" id="delivery-00-first-steps"><div>
-          <h3>Подготовить изменение</h3>
-          <p class="goal">Различайте содержимое рабочего каталога, будущего коммита и сохранённой истории.</p>
-          <ul aria-label="Чтение"><li><a href="../git/index.html#00-first-steps">Git · первые шаги</a></li><li><a href="../git/index.html#03-index">Git · индекс</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> В учебном репозитории добавьте файл в индекс, затем измените его ещё раз. Сравните git diff и git diff --cached, чтобы увидеть, какая версия войдёт в коммит.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Подготовить изменение">Пройдено</label>
+        <li class="stage" id="go-14-build-process" tabindex="-1"><div>
+          <h3>От модуля до исполняемого файла</h3>
+          <p class="goal">Различать выбор зависимостей, запуск тестов и сборку программы.</p>
+          <ul aria-label="Чтение"><li><a href="../go/index.html#14-build-process">Что проверяет go test и что собирает go build</a></li><li><a href="../go/index.html#15-dependencies">Как Go выбирает и проверяет модули</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> Запустите тесты и отдельно соберите учебную программу. Запишите версию Go, целевые ОС и архитектуру, затем проверьте, что полученный файл запускается.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · От модуля до исполняемого файла">Пройдено</label>
         </div></li>
-        <li class="stage" id="delivery-19-jenkinsfile"><div>
-          <h3>Проверить и собрать на CI</h3>
-          <p class="goal">Свяжите сохранённый результат сборки с исходным коммитом и отчётом о тестах. Для запуска выберите один из двух стендов.</p>
-          <ul aria-label="Чтение"><li><a href="../jenkins/index.html#19-jenkinsfile">Jenkins · учебный Jenkinsfile</a></li><li><a href="../gitlab/index.html#11-go-pipeline">GitLab · конвейер Go</a></li><li><a href="../gitlab/index.html#10-caches-and-artifacts">GitLab · кэши и артефакты</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> На выбранном стенде разберите журнал тестирования и сборки. Найдите сохранённый бинарник и манифест, которые получает проверяющее задание.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Проверить и собрать на CI">Пройдено</label>
+        <li class="stage" id="go-63-go-check-json" tabindex="-1"><div>
+          <h3>Проверка данных на входе</h3>
+          <p class="goal">Отличать допустимый ввод от ошибки схемы и неполной записи.</p>
+          <ul aria-label="Чтение"><li><a href="../go/index.html#63-go-check-json">Проверить входной JSON</a></li><li><a href="../go/index.html#64-go-read-full-record">Дочитать запись из потока</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> Подайте JSON с правильным полем name и лишним ключом nmae. Сравните обычный режим, который пропускает неизвестный ключ, со строгим, который его отклоняет. Проверьте, что второй Decode обнаруживает лишнее значение, а io.ReadFull различает конец на границе записи и обрыв внутри неё.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Проверка данных на входе">Пройдено</label>
         </div></li>
-        <li class="stage" id="delivery-07-quality-policy"><div>
-          <h3>Задать правило допуска</h3>
-          <p class="goal">Свяжите измеренный показатель анализа с условием, по которому конвейер принимает решение.</p>
-          <ul aria-label="Чтение"><li><a href="../sonarqube/index.html#07-quality-policy">SonarQube · правила и условия допуска</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> Возьмите один показатель нового кода из главы. Запишите условие допуска и два конкретных значения, при которых решение будет различаться.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Задать правило допуска">Пройдено</label>
+        <li class="stage" id="go-61-go-http-runtime" tabindex="-1"><div>
+          <h3>Запуск HTTP-сервиса</h3>
+          <p class="goal">Установить связь между запущенным бинарником, адресом и ответом клиенту.</p>
+          <ul aria-label="Чтение"><li><a href="../go/index.html#61-go-http-runtime">Как net/http обслуживает запросы</a></li><li><a href="../practicum/index.html#P09-go-service">Практикум P09 · свой Go-сервис вместо временного HTTP</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> В личной копии соберите handbook-service по инструкции P09, сверьте SHA-256 бинарника с манифестом и запустите на loopback. Убедитесь, что /healthz отвечает, а /greet?name=Go возвращает Hello, Go! и ту же версию, которую показывает бинарник с -version.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Запуск HTTP-сервиса">Пройдено</label>
         </div></li>
-        <li class="stage" id="delivery-11-nexus-promotion"><div>
-          <h3>Передать проверенный артефакт в выпуск</h3>
-          <p class="goal">Проследите, какие байты проверяет отдельное задание и какие файлы получает следующий этап.</p>
-          <ul aria-label="Чтение"><li><a href="../nexus/index.html#11-nexus-promotion">Nexus · продвижение кандидата</a></li><li><a href="../artifactory/index.html#artifactory-09-promotion">Artifactory · проверка и продвижение кандидата</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> По схеме одного из стендов отметьте путь бинарника и контрольной суммы от кандидата до выпуска. Проверьте сумму в новом каталоге и покажите, на каком шаге остановится выпуск при несовпадении.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Передать проверенный артефакт в выпуск">Пройдено</label>
+        <li class="stage" id="go-65-go-embed-resource" tabindex="-1"><div>
+          <h3>Ресурс и контейнерный образ</h3>
+          <p class="goal">Различать байты, встроенные в исполняемый файл, и условия его запуска в контейнере.</p>
+          <ul aria-label="Чтение"><li><a href="../go/index.html#65-go-embed-resource">Встроить ресурс в бинарник Go</a></li><li><a href="../docker/index.html#09-go-image">Go в образе · какой файл запускается и что ему нужно</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> В опыте с go:embed измените исходный текстовый файл и сравните вывод прежнего и нового бинарника. В отдельной лаборатории Docker найдите запускаемый файл /echo и проверьте ответы /health и /version.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Ресурс и контейнерный образ">Пройдено</label>
+        </div></li>
+        <li class="stage" id="go-prom-05-instrumentation" tabindex="-1"><div>
+          <h3>Наблюдение за запросами</h3>
+          <p class="goal">Проверять изменение счётчика по запросам, которые вы сами послали.</p>
+          <ul aria-label="Чтение"><li><a href="../prometheus/index.html#prom-05-instrumentation">Как измерять события в Go-сервисе</a></li><li><a href="../prometheus/index.html#prom-03-scrape-discovery">Как Prometheus получает образцы</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> В лабораторном сервисе тома Prometheus снимите счётчик до и после нескольких одинаковых HTTP-запросов. Запишите набор меток и сравните прирост с числом завершённых запросов.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Наблюдение за запросами">Пройдено</label>
+        </div></li>
+        <li class="stage" id="go-11-go-pipeline" tabindex="-1"><div>
+          <h3>Доставка и проверенный возврат</h3>
+          <p class="goal">Испытывать тот же артефакт, который передаётся дальше, и проверять его по пользовательскому запросу.</p>
+          <ul aria-label="Чтение"><li><a href="../gitlab/index.html#11-go-pipeline">Go-конвейер · собрать один раз и испытать те же байты</a></li><li><a href="../practicum/index.html#P14-manual-release">Практикум P14 · плохой выпуск и управляемый возврат</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> В подготовленном стенде P14 запустите два выпуска сервиса P09. Покажите, почему одного ответа /healthz мало, и проверьте через клиентский URL, что после возврата /greet?name=Go снова даёт ожидаемые сообщение и версию.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Доставка и проверенный возврат">Пройдено</label>
         </div></li>
       </ol>
-      <a class="back" href="#routes">К списку маршрутов ↑</a>
+      <div class="related"><h3>Связанные направления</h3><ul><li><a href="#data">Данные, которые переживают сбои</a></li><li><a href="#delivery">Выпуск, который можно откатить</a></li><li><a href="#practicum">Дежурство по сервису</a></li></ul></div>
     </section>
-    <section class="route" id="containers" aria-labelledby="containers-title" data-route>
-      <h2 id="containers-title">Развернуть сервис в контейнерах</h2>
-      <p class="route-summary">Соберите образ, запустите приложение в Kubernetes и проследите, как Git задаёт состояние развёртывания.</p>
-      <p class="route-summary">Для подготовки пригодятся маршруты <a href="#delivery">Собрать и выпустить программу</a>, <a href="#networks">Сети</a>.</p>
-      <ul class="volume-links" aria-label="Полные тома и курсы маршрута"><li><a href="../docker/index.html">Docker</a></li><li><a href="../kubernetes/index.html">Kubernetes</a></li><li><a href="../helm/index.html">Helm</a></li><li><a href="../argocd/index.html">Argo CD</a></li></ul>
+    <section class="route" id="systems" aria-labelledby="systems-title" data-direction data-route>
+      <header class="route-header">
+        <a class="back" href="#routes">← Все направления</a>
+        <h2 class="route-title" id="systems-title" tabindex="-1">Соберите свой процессор</h2>
+        <p class="route-summary">Проследите путь от машинной команды до файла и работающей службы. Разберите состояние на каждом уровне, затем повторите наблюдение в Linux и Bash.</p>
+        <ul class="volume-links" aria-label="Тома и курсы направления"><li><a href="../computer-architecture/index.html">Архитектура компьютера</a></li><li><a href="../operating-systems/index.html">Операционные системы</a></li><li><a href="../linux/index.html">Linux</a></li><li><a href="../bash/index.html">Bash</a></li></ul>
+      </header>
       <div class="route-info" hidden><output aria-live="polite"></output><a data-next-link hidden></a></div>
       <ol class="stages">
-        <li class="stage" id="containers-09-go-image"><div>
-          <h3>От Dockerfile до ответа службы</h3>
-          <p class="goal">Различите файлы образа, параметры контейнера и результат запроса к работающей программе.</p>
-          <ul aria-label="Чтение"><li><a href="../docker/index.html#09-go-image">Docker · образ службы на Go</a></li><li><a href="../docker/index.html#11-compose-lifecycle">Docker Compose · конфигурация проекта</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> В учебном контексте Docker соберите образ и запустите контейнер. Проверьте ответ ok от /health и найдите в параметрах запуска связь между портом хоста и контейнера.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · От Dockerfile до ответа службы">Пройдено</label>
+        <li class="stage" id="systems-ca-02-signals-gates" tabindex="-1"><div>
+          <h3>Разряды и инструкции</h3>
+          <p class="goal">Связать двоичные операции с тем, как процессор меняет регистры и память.</p>
+          <ul aria-label="Чтение"><li><a href="../computer-architecture/index.html#ca-02-signals-gates">Логические элементы и сумматор</a></li><li><a href="../computer-architecture/index.html#ca-08-instruction-cycle">Выборка, декодирование и исполнение</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> Отметьте, между какими разрядами проходит перенос при сложении 43 + 1. Сверьте результат в двоичной записи.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Разряды и инструкции">Пройдено</label>
         </div></li>
-        <li class="stage" id="containers-03-k8s-kind"><div>
-          <h3>Обновить приложение в Kubernetes</h3>
-          <p class="goal">Свяжите желаемую конфигурацию Deployment с готовностью Pod во время обновления.</p>
-          <ul aria-label="Чтение"><li><a href="../kubernetes/index.html#03-k8s-kind">Kubernetes · локальный кластер kind</a></li><li><a href="../kubernetes/index.html#10-k8s-workloads">Kubernetes · Deployment и обновление</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> В личном учебном кластере воспроизведите обновление ledger-api. Зафиксируйте, в какой момент новый Pod становится готовым и когда исчезает старый.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Обновить приложение в Kubernetes">Пройдено</label>
+        <li class="stage" id="systems-lesson-cpu" tabindex="-1"><div>
+          <h3>Первая программа и своя команда</h3>
+          <p class="goal">Различить вычисление в регистре и запись в память. Увидеть, как таблица команд задаёт смысл машинного кода.</p>
+          <ul aria-label="Чтение"><li><a href="../computer-architecture/labs/cpu-studio/assembly-course.html#lesson-cpu">Ассемблер · первая программа</a></li><li><a href="../computer-architecture/labs/cpu-studio/index.html">CPU Studio · конструктор процессора</a></li><li><a href="../computer-architecture/labs/cpu-studio/assembly-course.html#instruction">Добавить команду и проверить её действие</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> В программе 42 → 43 пройдите три шага до 43 в R0 и четвёртый до записи по 0x80. В конструкторе добавьте команду и проверьте по шагам её действие.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Первая программа и своя команда">Пройдено</label>
         </div></li>
-        <li class="stage" id="containers-11-helm-first-release"><div>
-          <h3>Описать установку чартом Helm</h3>
-          <p class="goal">Связать значения чарта с готовыми манифестами. При обновлении релиза найти новую ревизию в истории Helm.</p>
-          <ul aria-label="Чтение"><li><a href="../helm/index.html#11-helm-first-release">Helm · первый релиз</a></li><li><a href="../helm/index.html#12-helm-upgrade">Helm · обновление ревизии</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> В учебном чарте измените один параметр, сравните сгенерированный манифест до и после. После обновления найдите обе ревизии в истории релиза.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Описать установку чартом Helm">Пройдено</label>
+        <li class="stage" id="systems-x86-nasm-call-ret" tabindex="-1"><div>
+          <h3>Вызов функции в NASM x86-64</h3>
+          <p class="goal">Проследить, какой адрес CALL сохраняет в стеке и куда RET передаёт управление.</p>
+          <ul aria-label="Чтение"><li><a href="../computer-architecture/labs/cpu-studio/assembly-course.html#x86-nasm-call-ret">Куда возвращается RET в Linux x86-64</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> В листинге найдите метку resume. Для INPUT = 4 вычислите результат функции, затем сверьте код завершения программы с расчётом по шагам главы.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Вызов функции в NASM x86-64">Пройдено</label>
         </div></li>
-        <li class="stage" id="containers-argocd-07-diff-health"><div>
-          <h3>Сверить кластер с Git в Argo CD</h3>
-          <p class="goal">Различайте расхождение с желаемым состоянием и здоровье запущенных ресурсов.</p>
-          <ul aria-label="Чтение"><li><a href="../argocd/index.html#argocd-07-diff-health">Argo CD · различия и здоровье</a></li><li><a href="../argocd/index.html#argocd-17-lab">Argo CD · практикум</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> В личном стенде по практикуму запишите Sync и Health до и после учебной синхронизации, а затем укажите конкретное поле, которое изменилось в кластере.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Сверить кластер с Git в Argo CD">Пройдено</label>
+        <li class="stage" id="systems-os-03-program-process-thread" tabindex="-1"><div>
+          <h3>Процесс, системный вызов и файл</h3>
+          <p class="goal">Понять, как программа обращается к ядру и где оно хранит позицию чтения.</p>
+          <ul aria-label="Чтение"><li><a href="../operating-systems/index.html#os-03-program-process-thread">Программа, процесс и поток</a></li><li><a href="../operating-systems/index.html#os-05-syscalls-exceptions">Вход в ядро</a></li><li><a href="../operating-systems/index.html#os-18-open-files">Открытые файлы и общая позиция чтения</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> Нарисуйте дескриптор, открытое описание и объект файла. Для двух чтений по два байта укажите, где позиция сначала станет 2, а затем 4.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Процесс, системный вызов и файл">Пройдено</label>
+        </div></li>
+        <li class="stage" id="systems-15-observation" tabindex="-1"><div>
+          <h3>Наблюдения в Linux</h3>
+          <p class="goal">Связать состояние процесса или файла с наблюдаемыми признаками.</p>
+          <ul aria-label="Чтение"><li><a href="../linux/index.html#15-observation">Как читать состояние системы</a></li><li><a href="../linux/index.html#17-experiments">Шестнадцать автономных опытов</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> Выберите опыт из автономной главы. До запуска предскажите результат, затем запишите наблюдение и объясните его состоянием ядра.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Наблюдения в Linux">Пройдено</label>
+        </div></li>
+        <li class="stage" id="systems-04-quoting-and-expansions" tabindex="-1"><div>
+          <h3>Сценарии Bash</h3>
+          <p class="goal">Предсказывать аргументы, разделять потоки и читать результат завершения.</p>
+          <ul aria-label="Чтение"><li><a href="../bash/index.html#04-quoting-and-expansions">Кавычки и подстановки</a></li><li><a href="../bash/index.html#07-pipelines-streams">Конвейеры и потоки</a></li><li><a href="../bash/index.html#18-practice-and-reference">Автономная практика Bash</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> Сравните раскрытие шаблона в кавычках и без кавычек, затем проверьте в опыте, какие аргументы получила команда.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Сценарии Bash">Пройдено</label>
         </div></li>
       </ol>
-      <a class="back" href="#routes">К списку маршрутов ↑</a>
+      <div class="related"><h3>Связанные направления</h3><ul><li><a href="#rust">Rust и владение данными</a></li><li><a href="#practicum">Дежурство по сервису</a></li></ul></div>
     </section>
-    <section class="route" id="infrastructure" aria-labelledby="infrastructure-title" data-route>
-      <h2 id="infrastructure-title">Управлять инфраструктурой и наблюдать за ней</h2>
-      <p class="route-summary">Спланируйте изменения, настройте учебный узел, ограничьте доступ к секретам и проверьте работу по метрикам.</p>
-      <p class="route-summary">Для подготовки пригодятся маршруты <a href="#systems">Процессор, ОС и Linux</a>, <a href="#networks">Сети</a>.</p>
-      <ul class="volume-links" aria-label="Полные тома и курсы маршрута"><li><a href="../terraform/index.html">Terraform</a></li><li><a href="../ansible/index.html">Ansible</a></li><li><a href="../vault/index.html">Vault</a></li><li><a href="../prometheus/index.html">Prometheus</a></li><li><a href="../grafana/index.html">Grafana</a></li></ul>
+    <section class="route" id="rust" aria-labelledby="rust-title" data-direction data-route>
+      <header class="route-header">
+        <a class="back" href="#routes">← Все направления</a>
+        <h2 class="route-title" id="rust-title" tabindex="-1">Rust и владение данными</h2>
+        <p class="route-summary">Исправьте счётчик готовых заявок, затем научитесь передавать текст функции и сохранять возможность использовать его после вызова.</p>
+        <ul class="volume-links" aria-label="Тома и курсы направления"><li><a href="../rust/index.html">Rust</a></li></ul>
+      </header>
       <div class="route-info" hidden><output aria-live="polite"></output><a data-next-link hidden></a></div>
       <ol class="stages">
-        <li class="stage" id="infrastructure-tf-09-plan-apply"><div>
-          <h3>Предсказать изменения Terraform</h3>
-          <p class="goal">Свяжите запись в плане с адресом ресурса, конфигурацией и известным Terraform состоянием.</p>
-          <ul aria-label="Чтение"><li><a href="../terraform/index.html#tf-09-plan-apply">Terraform · plan и apply</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> По примеру главы измените одно поле в личном учебном проекте. Сохраните план и укажите адрес ресурса и ожидаемое действие до применения.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Предсказать изменения Terraform">Пройдено</label>
+        <li class="stage" id="rust-rust-01-ready-queue" tabindex="-1"><div>
+          <h3>Счётчик готовых заявок</h3>
+          <p class="goal">Найти лишнее обновление счётчика и проверить точную границу префикса.</p>
+          <ul aria-label="Чтение"><li><a href="../rust/index.html#rust-01-ready-queue">Какие заявки готовы</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> Исправьте счётчик до ready=2. Проверьте пустой ввод, ожидающие заявки и строку, где ready: встречается внутри текста.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Счётчик готовых заявок">Пройдено</label>
         </div></li>
-        <li class="stage" id="infrastructure-an-02-config-inventory"><div>
-          <h3>Проверить настройку узла в Ansible</h3>
-          <p class="goal">Выбрать учебный узел из инвентаря и выяснить, какое изменение задача предсказывает в режиме проверки.</p>
-          <ul aria-label="Чтение"><li><a href="../ansible/index.html#an-02-config-inventory">Ansible · конфигурация и inventory</a></li><li><a href="../ansible/index.html#an-14-check-diff">Ansible · режимы check и diff</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> В локальном стенде измените вход шаблона. Сопоставьте разницу, предсказанную для файла в режиме --check --diff, с результатом применения.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Проверить настройку узла в Ansible">Пройдено</label>
-        </div></li>
-        <li class="stage" id="infrastructure-vault-06-acl"><div>
-          <h3>Ограничить права на секреты в Vault</h3>
-          <p class="goal">Свяжите операцию с точным путём и capability, разрешённой политикой.</p>
-          <ul aria-label="Чтение"><li><a href="../vault/index.html#vault-06-acl">Vault · ACL и capabilities</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> Для двух запросов из главы выпишите путь API и операцию. Сравните ожидаемое разрешение с ответами Vault для двух учебных политик.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Ограничить права на секреты в Vault">Пройдено</label>
-        </div></li>
-        <li class="stage" id="infrastructure-prom-03-scrape-discovery"><div>
-          <h3>Измерить работу службы</h3>
-          <p class="goal">Проследите путь от опроса цели до графика. Укажите, что измеряется и в каких единицах.</p>
-          <ul aria-label="Чтение"><li><a href="../prometheus/index.html#prom-03-scrape-discovery">Prometheus · опрос целей</a></li><li><a href="../prometheus/index.html#prom-09-counters">Prometheus · счётчики и сброс</a></li><li><a href="../grafana/index.html#grafana-08-panels-units">Grafana · панели и единицы</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> На учебном ряду отметьте момент сброса счётчика. Постройте или сопоставьте панель скорости запросов и подпишите результат в запросах в секунду.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Измерить работу службы">Пройдено</label>
+        <li class="stage" id="rust-rust-02-ownership" tabindex="-1"><div>
+          <h3>Владение текстом очереди</h3>
+          <p class="goal">Передать функции ссылку на строку, сохранив её у вызывающего кода.</p>
+          <ul aria-label="Чтение"><li><a href="../rust/index.html#rust-02-ownership">Кто владеет текстом очереди</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> Замените передачу String по значению на заимствование. После вызова выведите ready=2 и исходные строки очереди.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Владение текстом очереди">Пройдено</label>
         </div></li>
       </ol>
-      <a class="back" href="#routes">К списку маршрутов ↑</a>
+      <div class="related"><h3>Связанные направления</h3><ul><li><a href="#systems">Соберите свой процессор</a></li><li><a href="#go">Go и современная микросервисная архитектура</a></li></ul></div>
     </section>
-    <section class="route" id="data" aria-labelledby="data-title" data-route>
-      <h2 id="data-title">Базы данных и кэш</h2>
-      <p class="route-summary">Научитесь читать и изменять данные, объяснять выбор плана запроса и проверять, что после сбоя или миграции приложение получит нужное состояние.</p>
-      <ul class="volume-links" aria-label="Полные тома и курсы маршрута"><li><a href="../postgres/index.html">PostgreSQL</a></li><li><a href="../mongodb/index.html">MongoDB</a></li><li><a href="../cache/index.html">Кэш и базы в памяти</a></li><li><a href="../flyway/index.html">Flyway</a></li></ul>
+    <section class="route" id="data" aria-labelledby="data-title" data-direction data-route>
+      <header class="route-header">
+        <a class="back" href="#routes">← Все направления</a>
+        <h2 class="route-title" id="data-title" tabindex="-1">Данные, которые переживают сбои</h2>
+        <p class="route-summary">Исследуйте, что видит приложение при чтении, записи и отказе. Восстановите данные и сравните их с исходными.</p>
+        <ul class="volume-links" aria-label="Тома и курсы направления"><li><a href="../postgres/index.html">PostgreSQL</a></li><li><a href="../mongodb/index.html">MongoDB</a></li><li><a href="../cache/index.html">Кэш и базы в памяти</a></li><li><a href="../flyway/index.html">Flyway</a></li><li><a href="../s3/index.html">S3 и объектное хранение</a></li><li><a href="../minio/index.html">MinIO</a></li><li><a href="../ceph/index.html">Ceph</a></li></ul>
+      </header>
       <div class="route-info" hidden><output aria-live="polite"></output><a data-next-link hidden></a></div>
       <ol class="stages">
-        <li class="stage" id="data-03-sql"><div>
+        <li class="stage" id="data-03-sql" tabindex="-1"><div>
           <h3>Запрос и видимость строк</h3>
           <p class="goal">Связать условие SQL-запроса с возвращаемыми строками и увидеть, как уровень изоляции влияет на повторное чтение.</p>
           <ul aria-label="Чтение"><li><a href="../postgres/index.html#03-sql">Построение SQL-запроса</a></li><li><a href="../postgres/index.html#13-isolation">Уровни изоляции на двух сеансах</a></li></ul>
           <p class="exercise"><strong>Практика.</strong> Повторите опыт с двумя сеансами. Запишите результат повторного чтения в READ COMMITTED и REPEATABLE READ и отметьте, когда вторая транзакция зафиксировала изменение.</p>
           <label hidden><input type="checkbox" aria-label="Пройдено · Запрос и видимость строк">Пройдено</label>
         </div></li>
-        <li class="stage" id="data-mongodb-model"><div>
+        <li class="stage" id="data-mongodb-model" tabindex="-1"><div>
           <h3>Документ и план запроса</h3>
           <p class="goal">Определить границу одного документа в MongoDB и измерить, как индекс меняет объём работы при чтении.</p>
           <ul aria-label="Чтение"><li><a href="../mongodb/index.html#mongodb-model">Документ и коллекция</a></li><li><a href="../mongodb/index.html#mongodb-query-index">План запроса и цена индекса</a></li></ul>
           <p class="exercise"><strong>Практика.</strong> Для одного фильтра сравните планы без подходящего индекса и с ним. Зафиксируйте число возвращённых и просмотренных документов.</p>
           <label hidden><input type="checkbox" aria-label="Пройдено · Документ и план запроса">Пройдено</label>
         </div></li>
-        <li class="stage" id="data-01-why"><div>
+        <li class="stage" id="data-01-why" tabindex="-1"><div>
           <h3>Чтение через кэш</h3>
           <p class="goal">Проследить, как старое значение может вернуться в кэш при одновременном чтении и обновлении.</p>
           <ul aria-label="Чтение"><li><a href="../cache/index.html#01-why">Когда нужен кэш</a></li><li><a href="../cache/index.html#04-patterns">Гонка инвалидации</a></li></ul>
           <p class="exercise"><strong>Практика.</strong> Восстановите порядок операций из примера с возвратом старой версии. После каждого шага запишите версию в источнике и кэше и предскажите результат следующего чтения.</p>
           <label hidden><input type="checkbox" aria-label="Пройдено · Чтение через кэш">Пройдено</label>
         </div></li>
-        <li class="stage" id="data-flyway-04-first-release"><div>
+        <li class="stage" id="data-flyway-04-first-release" tabindex="-1"><div>
           <h3>Миграция и восстановление</h3>
           <p class="goal">Применить первую миграцию PostgreSQL через Flyway и проверить, какое состояние данных вернул резерв.</p>
           <ul aria-label="Чтение"><li><a href="../flyway/index.html#flyway-04-first-release">Первая миграция и приложение</a></li><li><a href="../flyway/index.html#flyway-15-restore">Восстановление на другой цели</a></li></ul>
           <p class="exercise"><strong>Практика.</strong> После миграции зафиксируйте версию схемы. Восстановите учебную копию в отдельную базу и проверьте контрольные записи до и после точки копирования.</p>
           <label hidden><input type="checkbox" aria-label="Пройдено · Миграция и восстановление">Пройдено</label>
         </div></li>
-      </ol>
-      <a class="back" href="#routes">К списку маршрутов ↑</a>
-    </section>
-    <section class="route" id="storage" aria-labelledby="storage-title" data-route>
-      <h2 id="storage-title">Объектное и распределённое хранение</h2>
-      <p class="route-summary">Проследите, где хранятся байты и версии, и научитесь принимать резерв по результату чтения восстановленных данных.</p>
-      <p class="route-summary">Полезная подготовка · <a href="#networks">Сети</a>.</p>
-      <ul class="volume-links" aria-label="Полные тома и курсы маршрута"><li><a href="../s3/index.html">S3 и объектное хранение</a></li><li><a href="../minio/index.html">MinIO</a></li><li><a href="../ceph/index.html">Ceph</a></li></ul>
-      <div class="route-info" hidden><output aria-live="polite"></output><a data-next-link hidden></a></div>
-      <ol class="stages">
-        <li class="stage" id="storage-s3-05-checksums"><div>
+        <li class="stage" id="data-s3-05-checksums" tabindex="-1"><div>
           <h3>Байты и версии объекта S3</h3>
           <p class="goal">Различать текущий объект, сохранённую версию и маркер удаления. Сверять полученные байты с исходными.</p>
           <ul aria-label="Чтение"><li><a href="../s3/index.html#s3-05-checksums">Длина, checksum и ETag</a></li><li><a href="../s3/index.html#s3-07-delete">Удаление объекта по ключу</a></li><li><a href="../s3/index.html#s3-09-version-history">Версии и маркеры удаления</a></li></ul>
           <p class="exercise"><strong>Практика.</strong> По примеру с включённым версионированием выпишите историю после двух PUT и DELETE по ключу без указания версии. Укажите, что вернёт обычный GET и какой идентификатор нужен для чтения ранней версии.</p>
           <label hidden><input type="checkbox" aria-label="Пройдено · Байты и версии объекта S3">Пройдено</label>
         </div></li>
-        <li class="stage" id="storage-minio-04-first-object"><div>
+        <li class="stage" id="data-minio-04-first-object" tabindex="-1"><div>
           <h3>Сохранение и возврат объекта MinIO</h3>
           <p class="goal">Проверить, что объект переживает смену процесса и что резерв возвращает нужную историю.</p>
           <ul aria-label="Чтение"><li><a href="../minio/index.html#minio-04-first-object">Первый объект и новый процесс</a></li><li><a href="../minio/index.html#minio-10-backup-and-recovery">Резерв и восстановление истории</a></li></ul>
           <p class="exercise"><strong>Практика.</strong> Прочитайте объект после повторного запуска учебного экземпляра с тем же каталогом данных. Для восстановленной истории сверьте требуемые версии и байты с исходным перечнем.</p>
           <label hidden><input type="checkbox" aria-label="Пройдено · Сохранение и возврат объекта MinIO">Пройдено</label>
         </div></li>
-        <li class="stage" id="storage-ceph-01-model"><div>
+        <li class="stage" id="data-ceph-01-model" tabindex="-1"><div>
           <h3>Размещение байтов в Ceph</h3>
           <p class="goal">Связать объект RADOS с группой размещения и понять, какие компоненты удерживают его копии.</p>
           <ul aria-label="Чтение"><li><a href="../ceph/index.html#ceph-01-model">Кто хранит байты и согласует карту</a></li><li><a href="../ceph/index.html#ceph-09-rados-lab">Малый практикум RADOS</a></li><li><a href="../ceph/index.html#ceph-21-observation-section-2">Как найти группу размещения объекта</a></li></ul>
@@ -393,37 +302,74 @@
           <label hidden><input type="checkbox" aria-label="Пройдено · Размещение байтов в Ceph">Пройдено</label>
         </div></li>
       </ol>
-      <a class="back" href="#routes">К списку маршрутов ↑</a>
+      <div class="related"><h3>Связанные направления</h3><ul><li><a href="#go">Go и современная микросервисная архитектура</a></li><li><a href="#practicum">Дежурство по сервису</a></li></ul></div>
     </section>
-    <section class="route" id="practicum" aria-labelledby="practicum-title" data-route>
-      <h2 id="practicum-title">Сквозной практикум</h2>
-      <p class="route-summary">На учебном стенде пройдите путь от первого входа до выпуска сервиса и отработайте его восстановление по измеряемым признакам.</p>
-      <p class="route-summary">Для подготовки пригодятся маршруты <a href="#networks">Сети</a>, <a href="#go">Go</a>, <a href="#data">Базы данных и кэш</a>, <a href="#delivery">Собрать и выпустить программу</a>.</p>
-      <ul class="volume-links" aria-label="Полные тома и курсы маршрута"><li><a href="../practicum/index.html">Практикум</a></li></ul>
+    <section class="route" id="delivery" aria-labelledby="delivery-title" data-direction data-route>
+      <header class="route-header">
+        <a class="back" href="#routes">← Все направления</a>
+        <h2 class="route-title" id="delivery-title" tabindex="-1">Выпуск, который можно откатить</h2>
+        <p class="route-summary">Соберите проверяемый артефакт, доставьте его в кластер и найдите ревизию, к которой можно вернуться.</p>
+        <ul class="volume-links" aria-label="Тома и курсы направления"><li><a href="../git/index.html">Git</a></li><li><a href="../jenkins/index.html">Jenkins</a></li><li><a href="../gitlab/index.html">GitLab</a></li><li><a href="../sonarqube/index.html">SonarQube</a></li><li><a href="../nexus/index.html">Nexus Repository</a></li><li><a href="../artifactory/index.html">JFrog Artifactory</a></li><li><a href="../docker/index.html">Docker</a></li><li><a href="../kubernetes/index.html">Kubernetes</a></li><li><a href="../helm/index.html">Helm</a></li><li><a href="../argocd/index.html">Argo CD</a></li><li><a href="../practicum/index.html">Практикум</a></li></ul>
+      </header>
       <div class="route-info" hidden><output aria-live="polite"></output><a data-next-link hidden></a></div>
       <ol class="stages">
-        <li class="stage" id="practicum-P00-rescue-bootstrap"><div>
-          <h3>Получить доступ и найти границу сети</h3>
-          <p class="goal">Подтвердить первый вход и установить, на каком участке перестаёт проходить запрос.</p>
-          <ul aria-label="Чтение"><li><a href="../practicum/index.html#P00-rescue-bootstrap">Первый вход без рабочей сети</a></li><li><a href="../practicum/index.html#P03-packet-path">Путь пакета между двумя сетями</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> На стенде зафиксируйте доступный способ входа. Для тестового запроса найдите последний интерфейс, где он виден, и подтвердите повторной пробой результат одного изменения.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Получить доступ и найти границу сети">Пройдено</label>
+        <li class="stage" id="delivery-00-first-steps" tabindex="-1"><div>
+          <h3>Подготовить изменение</h3>
+          <p class="goal">Различайте содержимое рабочего каталога, будущего коммита и сохранённой истории.</p>
+          <ul aria-label="Чтение"><li><a href="../git/index.html#00-first-steps">Git · первые шаги</a></li><li><a href="../git/index.html#03-index">Git · индекс</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> В учебном репозитории добавьте файл в индекс, затем измените его ещё раз. Сравните git diff и git diff --cached, чтобы увидеть, какая версия войдёт в коммит.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Подготовить изменение">Пройдено</label>
         </div></li>
-        <li class="stage" id="practicum-P09-go-service"><div>
-          <h3>Запустить сервис и проверить восстановление</h3>
-          <p class="goal">Получить ответ собственного Go-сервиса и измерить, до какого момента восстановились данные.</p>
-          <ul aria-label="Чтение"><li><a href="../practicum/index.html#P09-go-service">Запустить свой Go-сервис</a></li><li><a href="../practicum/index.html#P11-database-recovery">Восстановить PostgreSQL</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> Зафиксируйте ответ учебной версии сервиса. Восстановите тестовые данные в отдельную базу, сверьте контрольные записи и посчитайте, какой отрезок изменений потерян.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Запустить сервис и проверить восстановление">Пройдено</label>
+        <li class="stage" id="delivery-19-jenkinsfile" tabindex="-1"><div>
+          <h3>Проверить и собрать на CI</h3>
+          <p class="goal">Свяжите сохранённый результат сборки с исходным коммитом и отчётом о тестах. Для запуска выберите один из двух стендов.</p>
+          <ul aria-label="Чтение"><li><a href="../jenkins/index.html#19-jenkinsfile">Jenkins · учебный Jenkinsfile</a></li><li><a href="../gitlab/index.html#11-go-pipeline">GitLab · конвейер Go</a></li><li><a href="../gitlab/index.html#10-caches-and-artifacts">GitLab · кэши и артефакты</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> На выбранном стенде разберите журнал тестирования и сборки. Найдите сохранённый бинарник и манифест, которые получает проверяющее задание.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Проверить и собрать на CI">Пройдено</label>
         </div></li>
-        <li class="stage" id="practicum-P13-observability"><div>
-          <h3>Найти причину замедления</h3>
-          <p class="goal">Сопоставить время ответа с метриками сервиса и нагрузки на стенд.</p>
-          <ul aria-label="Чтение"><li><a href="../practicum/index.html#P13-observability">Сервис медленнее при свободном CPU</a></li><li><a href="../practicum/index.html#P21-capacity-budget">Ресурсный бюджет по измерениям</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> Снимите метрики и задержку на одном и том же интервале нагрузки. Назовите измерение, которое подтверждает предполагаемое ограничение, и повторите пробу после одного изменения.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Найти причину замедления">Пройдено</label>
+        <li class="stage" id="delivery-07-quality-policy" tabindex="-1"><div>
+          <h3>Задать правило допуска</h3>
+          <p class="goal">Свяжите измеренный показатель анализа с условием, по которому конвейер принимает решение.</p>
+          <ul aria-label="Чтение"><li><a href="../sonarqube/index.html#07-quality-policy">SonarQube · правила и условия допуска</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> Возьмите один показатель нового кода из главы. Запишите условие допуска и два конкретных значения, при которых решение будет различаться.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Задать правило допуска">Пройдено</label>
         </div></li>
-        <li class="stage" id="practicum-P14-manual-release"><div>
+        <li class="stage" id="delivery-11-nexus-promotion" tabindex="-1"><div>
+          <h3>Передать проверенный артефакт в выпуск</h3>
+          <p class="goal">Проследите, какие байты проверяет отдельное задание и какие файлы получает следующий этап.</p>
+          <ul aria-label="Чтение"><li><a href="../nexus/index.html#11-nexus-promotion">Nexus · продвижение кандидата</a></li><li><a href="../artifactory/index.html#artifactory-09-promotion">Artifactory · проверка и продвижение кандидата</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> По схеме одного из стендов отметьте путь бинарника и контрольной суммы от кандидата до выпуска. Проверьте сумму в новом каталоге и покажите, на каком шаге остановится выпуск при несовпадении.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Передать проверенный артефакт в выпуск">Пройдено</label>
+        </div></li>
+        <li class="stage" id="delivery-09-go-image" tabindex="-1"><div>
+          <h3>От Dockerfile до ответа службы</h3>
+          <p class="goal">Различите файлы образа, параметры контейнера и результат запроса к работающей программе.</p>
+          <ul aria-label="Чтение"><li><a href="../docker/index.html#09-go-image">Docker · образ службы на Go</a></li><li><a href="../docker/index.html#11-compose-lifecycle">Docker Compose · конфигурация проекта</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> В учебном контексте Docker соберите образ и запустите контейнер. Проверьте ответ ok от /health и найдите в параметрах запуска связь между портом хоста и контейнера.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · От Dockerfile до ответа службы">Пройдено</label>
+        </div></li>
+        <li class="stage" id="delivery-03-k8s-kind" tabindex="-1"><div>
+          <h3>Обновить приложение в Kubernetes</h3>
+          <p class="goal">Свяжите желаемую конфигурацию Deployment с готовностью Pod во время обновления.</p>
+          <ul aria-label="Чтение"><li><a href="../kubernetes/index.html#03-k8s-kind">Kubernetes · локальный кластер kind</a></li><li><a href="../kubernetes/index.html#10-k8s-workloads">Kubernetes · Deployment и обновление</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> В личном учебном кластере воспроизведите обновление ledger-api. Зафиксируйте, в какой момент новый Pod становится готовым и когда исчезает старый.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Обновить приложение в Kubernetes">Пройдено</label>
+        </div></li>
+        <li class="stage" id="delivery-11-helm-first-release" tabindex="-1"><div>
+          <h3>Описать установку чартом Helm</h3>
+          <p class="goal">Связать значения чарта с готовыми манифестами. При обновлении релиза найти новую ревизию в истории Helm.</p>
+          <ul aria-label="Чтение"><li><a href="../helm/index.html#11-helm-first-release">Helm · первый релиз</a></li><li><a href="../helm/index.html#12-helm-upgrade">Helm · обновление ревизии</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> В учебном чарте измените один параметр, сравните сгенерированный манифест до и после. После обновления найдите обе ревизии в истории релиза.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Описать установку чартом Helm">Пройдено</label>
+        </div></li>
+        <li class="stage" id="delivery-argocd-07-diff-health" tabindex="-1"><div>
+          <h3>Сверить кластер с Git в Argo CD</h3>
+          <p class="goal">Различайте расхождение с желаемым состоянием и здоровье запущенных ресурсов.</p>
+          <ul aria-label="Чтение"><li><a href="../argocd/index.html#argocd-07-diff-health">Argo CD · различия и здоровье</a></li><li><a href="../argocd/index.html#argocd-17-lab">Argo CD · практикум</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> В личном стенде по практикуму запишите Sync и Health до и после учебной синхронизации, а затем укажите конкретное поле, которое изменилось в кластере.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Сверить кластер с Git в Argo CD">Пройдено</label>
+        </div></li>
+        <li class="stage" id="delivery-P14-manual-release" tabindex="-1"><div>
           <h3>Провести выпуск и вернуть прошлую версию</h3>
           <p class="goal">Проверить выпуск вручную, затем перенести его контрольные точки в CI.</p>
           <ul aria-label="Чтение"><li><a href="../practicum/index.html#P14-manual-release">Ручной выпуск и возврат</a></li><li><a href="../practicum/index.html#P15-jenkins-delivery">Автоматизация выпуска в Jenkins</a></li></ul>
@@ -431,17 +377,94 @@
           <label hidden><input type="checkbox" aria-label="Пройдено · Провести выпуск и вернуть прошлую версию">Пройдено</label>
         </div></li>
       </ol>
-      <a class="back" href="#routes">К списку маршрутов ↑</a>
+      <div class="related"><h3>Связанные направления</h3><ul><li><a href="#go">Go и современная микросервисная архитектура</a></li><li><a href="#documents">Документы как искусство</a></li><li><a href="#practicum">Дежурство по сервису</a></li></ul></div>
     </section>
-    <section class="route" id="one-c" aria-labelledby="one-c-title">
-      <h2 id="one-c-title">1С</h2>
-      <p class="route-summary">План практики по складскому учёту. Учебная база и уроки в подготовке.</p>
+    <section class="route" id="practicum" aria-labelledby="practicum-title" data-direction data-route>
+      <header class="route-header">
+        <a class="back" href="#routes">← Все направления</a>
+        <h2 class="route-title" id="practicum-title" tabindex="-1">Дежурство по сервису</h2>
+        <p class="route-summary">На учебном стенде найдите причину отказа, настройте наблюдение и подтвердите восстановление по ответу сервиса.</p>
+        <ul class="volume-links" aria-label="Тома и курсы направления"><li><a href="../networks/index.html">Сети</a></li><li><a href="../terraform/index.html">Terraform</a></li><li><a href="../ansible/index.html">Ansible</a></li><li><a href="../vault/index.html">Vault</a></li><li><a href="../prometheus/index.html">Prometheus</a></li><li><a href="../grafana/index.html">Grafana</a></li><li><a href="../practicum/index.html">Практикум</a></li></ul>
+      </header>
+      <div class="route-info" hidden><output aria-live="polite"></output><a data-next-link hidden></a></div>
+      <ol class="stages">
+        <li class="stage" id="practicum-04-ip-routing" tabindex="-1"><div>
+          <h3>Коммутаторы и маршрутизаторы</h3>
+          <p class="goal">Проследить, как сеть меняет путь после отказа канала.</p>
+          <ul aria-label="Чтение"><li><a href="../networks/index.html#04-ip-routing">Как выбирается путь</a></li><li><a href="../networks/index.html#24-rstp-link-failure">Перестроение дерева RSTP</a></li><li><a href="../networks/index.html#25-ospf-adjacency-lsdb">OSPFv2 и база состояния связей</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> По схеме RSTP сравните активные порты до и после обрыва. В схеме OSPF найдите соседей, между которыми установилась смежность.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Коммутаторы и маршрутизаторы">Пройдено</label>
+        </div></li>
+        <li class="stage" id="practicum-05-transport" tabindex="-1"><div>
+          <h3>Имя, соединение и защита</h3>
+          <p class="goal">Разложить обращение к сайту на разрешение имени, установление соединения и защищённый обмен.</p>
+          <ul aria-label="Чтение"><li><a href="../networks/index.html#05-transport">Надёжная передача</a></li><li><a href="../networks/index.html#14-dns">DNS</a></li><li><a href="../networks/index.html#15-tls">TLS</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> Рассмотрите первое обращение к HTTPS-сайту по TCP, когда адрес ещё не известен. Запишите, что нужно получить перед установлением соединения, началом обмена по TLS и отправкой HTTP-запроса.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Имя, соединение и защита">Пройдено</label>
+        </div></li>
+        <li class="stage" id="practicum-09-diagnostics" tabindex="-1"><div>
+          <h3>Расследование сбоя</h3>
+          <p class="goal">Выбрать наблюдение, после которого можно исключить одну из причин отказа.</p>
+          <ul aria-label="Чтение"><li><a href="../networks/index.html#09-diagnostics">Как расследовать сетевой сбой</a></li><li><a href="../networks/index.html#10-labs">Восемь начальных опытов</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> Повторите один опыт главы и запишите адрес, протокол, ожидаемый результат и фактическое наблюдение. Укажите, какую причину оно исключает.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Расследование сбоя">Пройдено</label>
+        </div></li>
+        <li class="stage" id="practicum-tf-09-plan-apply" tabindex="-1"><div>
+          <h3>Предсказать изменения Terraform</h3>
+          <p class="goal">Свяжите запись в плане с адресом ресурса, конфигурацией и известным Terraform состоянием.</p>
+          <ul aria-label="Чтение"><li><a href="../terraform/index.html#tf-09-plan-apply">Terraform · plan и apply</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> По примеру главы измените одно поле в личном учебном проекте. Сохраните план и укажите адрес ресурса и ожидаемое действие до применения.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Предсказать изменения Terraform">Пройдено</label>
+        </div></li>
+        <li class="stage" id="practicum-an-02-config-inventory" tabindex="-1"><div>
+          <h3>Проверить настройку узла в Ansible</h3>
+          <p class="goal">Выбрать учебный узел из инвентаря и выяснить, какое изменение задача предсказывает в режиме проверки.</p>
+          <ul aria-label="Чтение"><li><a href="../ansible/index.html#an-02-config-inventory">Ansible · конфигурация и inventory</a></li><li><a href="../ansible/index.html#an-14-check-diff">Ansible · режимы check и diff</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> В локальном стенде измените вход шаблона. Сопоставьте разницу, предсказанную для файла в режиме --check --diff, с результатом применения.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Проверить настройку узла в Ansible">Пройдено</label>
+        </div></li>
+        <li class="stage" id="practicum-vault-06-acl" tabindex="-1"><div>
+          <h3>Ограничить права на секреты в Vault</h3>
+          <p class="goal">Свяжите операцию с точным путём и capability, разрешённой политикой.</p>
+          <ul aria-label="Чтение"><li><a href="../vault/index.html#vault-06-acl">Vault · ACL и capabilities</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> Для двух запросов из главы выпишите путь API и операцию. Сравните ожидаемое разрешение с ответами Vault для двух учебных политик.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Ограничить права на секреты в Vault">Пройдено</label>
+        </div></li>
+        <li class="stage" id="practicum-prom-03-scrape-discovery" tabindex="-1"><div>
+          <h3>Измерить работу службы</h3>
+          <p class="goal">Проследите путь от опроса цели до графика. Укажите, что измеряется и в каких единицах.</p>
+          <ul aria-label="Чтение"><li><a href="../prometheus/index.html#prom-03-scrape-discovery">Prometheus · опрос целей</a></li><li><a href="../prometheus/index.html#prom-09-counters">Prometheus · счётчики и сброс</a></li><li><a href="../grafana/index.html#grafana-08-panels-units">Grafana · панели и единицы</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> На учебном ряду отметьте момент сброса счётчика. Постройте или сопоставьте панель скорости запросов и подпишите результат в запросах в секунду.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Измерить работу службы">Пройдено</label>
+        </div></li>
+        <li class="stage" id="practicum-P09-go-service" tabindex="-1"><div>
+          <h3>Запустить сервис и проверить восстановление</h3>
+          <p class="goal">Получить ответ собственного Go-сервиса и измерить, до какого момента восстановились данные.</p>
+          <ul aria-label="Чтение"><li><a href="../practicum/index.html#P09-go-service">Запустить свой Go-сервис</a></li><li><a href="../practicum/index.html#P11-database-recovery">Восстановить PostgreSQL</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> Зафиксируйте ответ учебной версии сервиса. Восстановите тестовые данные в отдельную базу, сверьте контрольные записи и посчитайте, какой отрезок изменений потерян.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Запустить сервис и проверить восстановление">Пройдено</label>
+        </div></li>
+        <li class="stage" id="practicum-P14-manual-release" tabindex="-1"><div>
+          <h3>Провести выпуск и вернуть прошлую версию</h3>
+          <p class="goal">Проверить выпуск вручную, затем перенести его контрольные точки в CI.</p>
+          <ul aria-label="Чтение"><li><a href="../practicum/index.html#P14-manual-release">Ручной выпуск и возврат</a></li><li><a href="../practicum/index.html#P15-jenkins-delivery">Автоматизация выпуска в Jenkins</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> На учебном стенде проверьте кандидата до переключения. После учебного сбоя верните предыдущий экземпляр и покажите по ответу сервиса, какая версия снова принимает трафик.</p>
+          <label hidden><input type="checkbox" aria-label="Пройдено · Провести выпуск и вернуть прошлую версию">Пройдено</label>
+        </div></li>
+      </ol>
+      <div class="related"><h3>Связанные направления</h3><ul><li><a href="#delivery">Выпуск, который можно откатить</a></li><li><a href="#data">Данные, которые переживают сбои</a></li><li><a href="#documents">Документы как искусство</a></li></ul></div>
+    </section>
+    <section class="route" id="one-c" aria-labelledby="one-c-title" data-direction>
+      <header class="route-header">
+        <a class="back" href="#routes">← Все направления</a>
+        <h2 class="route-title" id="one-c-title" tabindex="-1">1С и складской учёт</h2>
+        <p class="route-summary">План практики по складскому учёту. Учебная база и уроки в подготовке.</p>
+      </header>
       <ol>
         <li>Открыть учебную базу и завести номенклатуру и склад.</li>
         <li>Провести поступление и найти движения документа по этим позициям.</li>
         <li>Сопоставить движения с отчётом по остаткам на ту же дату и по тому же складу.</li>
       </ol>
-      <a class="back" href="#routes">К списку маршрутов ↑</a>
     </section>
     <p class="page-end"><a href="../index.html#library-shelves">Открыть каталог томов</a></p>
   </main>

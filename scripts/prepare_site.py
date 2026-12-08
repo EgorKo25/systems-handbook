@@ -34,6 +34,7 @@ FRONTEND_ROUTE_FILES = {
 }
 ROADMAP_FILES = {
     "roadmaps/index.html", "roadmaps/roadmaps.css", "roadmaps/roadmaps.js",
+    "roadmaps/route-sketches.webp",
 }
 BOOKS = set(VOLUME_TITLES)
 CACHE_LAB_MODELS = {"cache/sources/eviction.js", "cache/sources/resource-labs.js", "cache/sources/resp-lab.js"}
