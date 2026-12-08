@@ -1,0 +1,114 @@
+<header><h1>65. Как ресурс попадает в бинарник Go</h1><p>Программа должна напечатать текст даже там, где исходного файла уже нет. Посмотрим, какие байты получит запущенный бинарник после изменения ресурса.</p></header>
+<p>В <a href="#16-reproducibility">главе о воспроизводимой сборке</a> ресурс входит в число её входов. Здесь мы проследим этот вход до вывода программы. В каталоге пакета рядом с <code>main.go</code> лежит <code>message.txt</code> с байтами строки <code>first version</code> и завершающим переводом строки. <code>embed.FS</code> представляет доступную только для чтения файловую систему встроенных ресурсов.</p>
+<pre><code>package main
+
+import (
+    "embed"
+    "fmt"
+    "os"
+)
+
+//go:embed message.txt
+var assets embed.FS
+
+func main() {
+    data, err := assets.ReadFile("message.txt")
+    if err != nil {
+        fmt.Fprintln(os.Stderr, err)
+        os.Exit(1)
+    }
+    if _, err := os.Stdout.Write(data); err != nil {
+        fmt.Fprintln(os.Stderr, err)
+        os.Exit(1)
+    }
+}</code></pre>
+<p>При сборке инструмент Go находит <code>message.txt</code> относительно каталога пакета и включает его содержимое в программу. При запуске <code>assets.ReadFile</code> читает путь внутри встроенной файловой системы, а <code>os.Stdout.Write</code> выводит полученные байты без добавления перевода строки. Текущий рабочий каталог и одноимённый внешний файл для этого чтения не нужны. Ошибка чтения или записи приводит к сообщению в stderr и ненулевому коду.</p>
+<p>Пример на странице собирает и запускает программу с одним встроенным файлом. Измените <code>message.txt</code> и нажмите «Собрать и запустить»: вывод изменится вместе с ресурсом. Затем нажмите «Проверить»: закреплённый тест ожидает исходные байты, поэтому другое содержимое даст FAIL. Чтобы проверка снова прошла, восстановите <code>first version</code> с завершающим переводом строки LF. Опыт с прежним бинарником и пересборкой выполните ниже в терминале.</p>
+<div data-playground="go" data-playground-format="txtar" data-playground-tests="TestResource">
+<pre><code>-- main.go --
+package main
+
+import (
+    &quot;embed&quot;
+    &quot;fmt&quot;
+    &quot;os&quot;
+)
+
+//go:embed message.txt
+var assets embed.FS
+
+func resource() ([]byte, error) { return assets.ReadFile(&quot;message.txt&quot;) }
+
+func main() {
+    data, err := resource()
+    if err != nil {
+        fmt.Fprintln(os.Stderr, err)
+        os.Exit(1)
+    }
+    if _, err := os.Stdout.Write(data); err != nil {
+        fmt.Fprintln(os.Stderr, err)
+        os.Exit(1)
+    }
+}
+-- message.txt --
+first version
+</code></pre>
+<template><pre><code>package main
+import (&quot;bytes&quot;; &quot;testing&quot;)
+func TestResource(t *testing.T) {
+ got, err := resource(); if err != nil { t.Fatalf(&quot;resource: %v&quot;, err) }
+ if !bytes.Equal(got, []byte(&quot;first version\n&quot;)) { t.Errorf(&quot;got %q&quot;, got) }
+}
+</code></pre></template>
+</div>
+<h2>Опыт с двумя сборками</h2>
+<p>Из корня распакованной книги откройте Bash с Go 1.27.3 в <code>PATH</code>. Нужны стандартные утилиты <code>cp</code>, <code>cmp</code>, <code>od</code> и право создавать временные файлы. Блок копирует <a href="labs/embed-resource/main.go">программу</a>, <a href="labs/embed-resource/main_test.go">тест</a> и <a href="labs/embed-resource/message.txt">ресурс</a> в новый каталог, не изменяя книгу. Сборка использует стандартную библиотеку без сети; тест проверяет исходный ресурс. Отдельный процесс Bash останавливается при ошибке обязательной команды и печатает путь <code>lab</code> для осмотра и удаления после опыта; переменная остаётся внутри этого процесса.</p>
+<pre><code>bash &lt;&lt;'LAB'
+set -e
+lab=$(mktemp -d)
+printf 'lab=%s\n' "$lab"
+mkdir -p "$lab/src" "$lab/run" "$lab/cache" "$lab/tmp"
+cp go/labs/embed-resource/* "$lab/src/"
+export GOENV=off GOWORK=off GO111MODULE=off GOTOOLCHAIN=local
+export GOPROXY=off GOSUMDB=off CGO_ENABLED=0
+export GOCACHE="$lab/cache" TMPDIR="$lab/tmp" GOTMPDIR="$lab/tmp"
+go version
+(cd "$lab/src" &amp;&amp; go test -count=1 &amp;&amp; go build -o "$lab/old" .)
+(cd "$lab/run" &amp;&amp; "$lab/old" &gt; "$lab/before.out")
+printf 'second version\n' &gt; "$lab/src/message.txt"
+(cd "$lab/run" &amp;&amp; "$lab/old" &gt; "$lab/after.out")
+cmp "$lab/before.out" "$lab/after.out"
+echo 'old outputs equal'
+printf 'first version\n' | cmp - "$lab/after.out"
+echo 'old bytes match'
+(cd "$lab/src" &amp;&amp; go build -o "$lab/new" .)
+(cd "$lab/run" &amp;&amp; "$lab/new" &gt; "$lab/new.out")
+printf 'second version\n' | cmp - "$lab/new.out"
+echo 'new bytes match'
+od -An -tx1 "$lab/after.out" "$lab/new.out"
+rm "$lab/src/message.txt"
+if (cd "$lab/src" &amp;&amp; go build -o "$lab/missing" .); then
+  echo "unexpected build success" &gt;&amp;2
+  exit 1
+else
+  echo "missing build status=$?"
+fi
+(cd "$lab/run" &amp;&amp; "$lab/old" &gt; "$lab/removed.out")
+cmp "$lab/before.out" "$lab/removed.out"
+echo "old bytes survive removal"
+LAB</code></pre>
+<p>Продолжайте после успешных теста и сборок: четыре команды <code>cmp</code> должны вывести сообщения о совпадении. Первый и второй запуски одного старого бинарника выполняются из пустого <code>run</code>, причём между ними файл в копии исходников заменён. Их stdout совпадает побайтно: <code>first version</code> и байт <code>0a</code>. После пересборки новый бинарник выводит <code>second version</code> и <code>0a</code>. В выводе <code>od</code> подряд видны байты обоих файлов:</p>
+<pre><code> 66 69 72 73 74 20 76 65 72 73 69 6f 6e 0a 73 65
+ 63 6f 6e 64 20 76 65 72 73 69 6f 6e 0a</code></pre>
+<p>Сборка без ресурса завершается с кодом <code>1</code> и сообщением <code>pattern message.txt: no matching files found</code>: исходный файл обязателен на этапе сборки. Следующий запуск старого бинарника после удаления снова совпадает с первым stdout. Сравнение stdout доказывает поведение этих двух сборок; оно не является сравнением бинарников целиком. Изменение ресурса означает изменение входа, поэтому опыт из главы 16 с фиксированными входами не противоречит этому результату.</p>
+<h2>Попробуйте самостоятельно</h2>
+<p>Возьмите путь после <code>lab=</code>, напечатанный в начале опыта. Подставьте этот путь в первую строку, чтобы вернуться к каталогу опыта из текущей оболочки. Следующие команды восстановят точные байты ресурса и повторят тест.</p>
+<pre><code>lab='/tmp/путь-из-строки-lab'
+(
+    cd "$lab/src" &amp;&amp;
+    printf 'first version\n' &gt; message.txt &amp;&amp;
+    GOENV=off GOWORK=off GO111MODULE=off GOTOOLCHAIN=local GOPROXY=off \
+        GOSUMDB=off CGO_ENABLED=0 GOCACHE="$lab/cache" TMPDIR="$lab/tmp" GOTMPDIR="$lab/tmp" \
+        go test -count=1
+)</code></pre>
+<p>Какие операции требуют исходный файл, а какая читает уже встроенные байты? Правила путей и доступных шаблонов описаны в <a href="https://pkg.go.dev/embed">документации embed</a>.</p>

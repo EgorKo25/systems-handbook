@@ -1,0 +1,125 @@
+<header><h1>Какие заявки готовы</h1><p>Отбор строк по точному префиксу и проверка результата.</p></header>
+<p>В очереди три заявки. Две готовы к работе, одна ждёт. В начале каждой строки стоит отметка <code>ready:</code> или <code>wait:</code>.</p>
+<pre><code class="language-text">ready:A-17
+wait:B-04
+ready:C-22
+</code></pre>
+<p>Первая версия программы печатает <code>ready=3</code>. Проследите, на какой строке счётчик растёт зря, и исправьте подсчёт. После правки программа должна напечатать <code>ready=2</code>, а все три теста полного локального листинга должны пройти.</p>
+<h2>Запустите первую версию</h2>
+<p>Понадобятся редактор и уже установленные Cargo и Rust версии 1.85 или новее с поддержкой редакции 2024. В свободном рабочем каталоге выполните:</p>
+<pre><code class="language-sh">cargo --version
+rustc --version
+cargo new --bin --vcs none --edition 2024 queue-count
+cd queue-count
+</code></pre>
+<p>Cargo создаст описание пакета в <code>Cargo.toml</code> и заготовку программы в <code>src/main.rs</code>. Замените содержимое <code>src/main.rs</code> следующим кодом. Сторонних зависимостей у примера нет. <a href="https://doc.rust-lang.org/cargo/commands/cargo-new.html">cargo new</a></p>
+<pre><code class="language-rust">const QUEUE: &amp;str = &quot;ready:A-17\nwait:B-04\nready:C-22\n&quot;;
+
+fn count_ready(queue: &amp;str) -&gt; usize {
+    let mut count = 0;
+    for _line in queue.lines() {
+        count += 1;
+    }
+    count
+}
+
+fn main() {
+    println!(&quot;ready={}&quot;, count_ready(QUEUE));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{count_ready, QUEUE};
+
+    #[test]
+    fn mixed_queue_has_two_ready_entries() {
+        assert_eq!(count_ready(QUEUE), 2);
+    }
+
+    #[test]
+    fn waiting_entry_does_not_count() {
+        assert_eq!(count_ready(&quot;wait:B-04\n&quot;), 0);
+    }
+
+    #[test]
+    fn empty_queue_has_no_ready_entries() {
+        assert_eq!(count_ready(&quot;&quot;), 0);
+    }
+}
+</code></pre>
+<pre><code class="language-sh">cargo run --offline --quiet
+cargo test --offline --quiet
+</code></pre>
+<p>Первая команда должна напечатать <code>ready=3</code>. Вторая должна дать один успешный тест и два упавших. Смешанная очередь даёт 3 вместо 2, очередь из одной ожидающей заявки — 1 вместо 0. Пустой текст уже даёт 0. Если у вас нет локального Rust, вставьте тот же код в Rust Playground, выберите Stable, а в дополнительных параметрах установите <code>Edition</code> в 2024. В меню рядом с кнопкой запуска выберите <code>Run</code> для вывода программы и <code>Test</code> для тестов. <a href="https://doc.rust-lang.org/cargo/commands/cargo-run.html">cargo run</a> · <a href="https://doc.rust-lang.org/cargo/commands/cargo-test.html">cargo test</a> · <a href="https://play.rust-lang.org/">Rust Playground</a></p>
+<p>Запустите исходный счётчик на странице. После правки функции нажмите «Проверить»: кнопка запустит четыре закреплённых теста: для смешанной, ожидающей и пустой очередей и для точного префикса <code>ready:</code>. В полном локальном листинге выше три теста.</p>
+<div data-playground="rust" data-playground-tests="fixed_tests::mixed fixed_tests::waiting fixed_tests::empty_and_blank_lines fixed_tests::exact_prefix">
+<pre><code>const QUEUE: &amp;str = &quot;ready:A-17\nwait:B-04\nready:C-22\n&quot;;
+
+fn count_ready(queue: &amp;str) -&gt; usize {
+    let mut count = 0;
+    for _line in queue.lines() {
+        count += 1;
+    }
+    count
+}
+
+fn main() {
+    println!(&quot;ready={}&quot;, count_ready(QUEUE));
+}
+
+</code></pre>
+<template><pre><code>#[cfg(test)]
+mod fixed_tests {
+    use super::count_ready;
+    #[test] fn mixed() { assert_eq!(count_ready(&quot;ready:A-17\nwait:B-04\nready:C-22\n&quot;), 2); }
+    #[test] fn waiting() { assert_eq!(count_ready(&quot;wait:B-04\n&quot;), 0); }
+    #[test] fn empty_and_blank_lines() { assert_eq!(count_ready(&quot;&quot;), 0); assert_eq!(count_ready(&quot;\n\n&quot;), 0); }
+    #[test] fn exact_prefix() { assert_eq!(count_ready(&quot;ready:X\nreadyish:Y\n wait:Z\n&quot;), 1); assert_eq!(count_ready(&quot; ready:X\n&quot;), 0); assert_eq!(count_ready(&quot;prefix ready:X\n&quot;), 0); }
+}
+</code></pre></template>
+</div>
+<h2>Исправьте подсчёт</h2>
+<p><code>main</code> передаёт <code>QUEUE</code> в <code>count_ready</code>. Параметр <code>queue: &amp;str</code> даёт функции прочитать текст. <code>queue.lines()</code> выдаёт его по одной строке без перевода строки. <code>let mut count = 0</code> задаёт начальное значение и разрешает его менять. В исходном цикле прибавление выполняется на каждой итерации. Имя <code>_line</code> обозначает строку, которую тело цикла пока не использует. <a href="https://doc.rust-lang.org/stable/std/primitive.str.html#method.lines">str::lines</a></p>
+<p>Оставьте исходный текст, вывод и тесты прежними. Используйте текущую строку в условии и увеличивайте счётчик только при точном префиксе <code>ready:</code>. Проверка <code>line.starts_with(&quot;ready:&quot;)</code> возвращает <code>true</code>, если строка начинается с этих символов, включая двоеточие. <a href="https://doc.rust-lang.org/stable/std/primitive.str.html#method.starts_with">str::starts_with</a></p>
+<p>Сверьте свою правку с этой функцией:</p>
+<pre><code class="language-rust">fn count_ready(queue: &amp;str) -&gt; usize {
+    let mut count = 0;
+    for line in queue.lines() {
+        if line.starts_with(&quot;ready:&quot;) {
+            count += 1;
+        }
+    }
+    count
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Строка</th>
+<th>Начинается с <code>ready:</code></th>
+<th>Счётчик после строки</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ready:A-17</code></td>
+<td>Да</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>wait:B-04</code></td>
+<td>Нет</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>ready:C-22</code></td>
+<td>Да</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p>После второй строки счётчик остаётся равным 1. После третьей функция возвращает 2, а <code>main</code> подставляет это число в строку вывода. Снова запустите обе команды. Ожидаемый stdout программы:</p>
+<pre><code class="language-text">ready=2
+</code></pre>
+<p>Ожидаемый итог тестов — <strong>3 прошли, 0 упали</strong>. Каждый тест сравнивает результат вызова с ожидаемым числом через <code>assert_eq!</code>. При разных значениях успешного завершения теста не будет. <a href="https://doc.rust-lang.org/stable/std/macro.assert_eq.html">assert_eq!</a></p>
+<p>Предскажите результат для двух строк <code>wait:B-04</code> и <code>wait:D-09</code>. Подставьте этот текст вместо <code>QUEUE</code> на время одного запуска, затем восстановите исходный текст перед тестами. Обе проверки префикса дадут <code>false</code>, программа напечатает <code>ready=0</code>.</p>

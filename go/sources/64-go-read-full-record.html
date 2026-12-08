@@ -1,0 +1,138 @@
+<header><h1>64. Как дочитать запись из потока</h1><p>Протокол локального файла задаёт записи по четыре байта. Один вызов <code>Read</code> может вернуть меньше, даже если за ним есть ещё данные.</p></header>
+<p>Учебный <code>shortReader</code> хранит байты в памяти и отдаёт не больше двух за вызов. Вход <code>ABCDWXYZ</code> состоит из записей <code>ABCD</code> и <code>WXYZ</code>. Обычный <code>Read</code> в буфер длины четыре получает только <code>AB</code>. Для следующего опыта создаётся новый читатель с начальной позиции.</p>
+<p><code>io.ReadFull</code> учитывает байты после каждого вызова <code>Read</code>. Если буфер заполнился, результат успешен, даже если последний вызов вернул байты вместе с <code>io.EOF</code>. Если <code>io.EOF</code> пришёл раньше, результат зависит от числа уже полученных байтов. Здесь первые два вызова собирают по два фрагмента и возвращают по четыре байта. Третий начинается на границе конца: байтов нет, результат — <code>n=0</code> и <code>EOF</code>. В отдельном потоке <code>ABC</code> получены три байта, затем конец: <code>n=3</code> и <code>ErrUnexpectedEOF</code>. Используйте только <code>b[:n]</code>; оставшаяся часть буфера может хранить старые байты.</p>
+<p>Полный исходник <a href="labs/input-contracts/records/main.go">main.go</a>:</p><pre><code>package main
+
+import (
+	&quot;errors&quot;
+	&quot;fmt&quot;
+	&quot;io&quot;
+)
+
+type shortReader struct{ data []byte }
+
+func (r *shortReader) Read(p []byte) (int, error) {
+	if len(p) == 0 {
+		return 0, nil
+	}
+	if len(r.data) == 0 {
+		return 0, io.EOF
+	}
+	if len(p) &gt; 2 {
+		p = p[:2]
+	}
+	n := copy(p, r.data)
+	r.data = r.data[n:]
+	return n, nil
+}
+func label(err error) string {
+	switch {
+	case err == nil:
+		return &quot;ok&quot;
+	case errors.Is(err, io.EOF):
+		return &quot;EOF&quot;
+	case errors.Is(err, io.ErrUnexpectedEOF):
+		return &quot;ErrUnexpectedEOF&quot;
+	default:
+		return &quot;error&quot;
+	}
+}
+func main() {
+	one := &amp;shortReader{[]byte(&quot;ABCDWXYZ&quot;)}
+	b := make([]byte, 4)
+	n, err := one.Read(b)
+	fmt.Printf(&quot;one Read: n=%d data=%q %s\n&quot;, n, b[:n], label(err))
+	full := &amp;shortReader{[]byte(&quot;ABCDWXYZ&quot;)}
+	for i := 1; i &lt;= 3; i++ {
+		n, err = io.ReadFull(full, b)
+		fmt.Printf(&quot;record %d: n=%d data=%q %s\n&quot;, i, n, b[:n], label(err))
+	}
+	short := &amp;shortReader{[]byte(&quot;ABC&quot;)}
+	n, err = io.ReadFull(short, b)
+	fmt.Printf(&quot;short: n=%d data=%q %s\n&quot;, n, b[:n], label(err))
+}
+</code></pre>
+<p>Из корня распакованной книги выполните блок с Go 1.27.3 в <code>PATH</code> и правом создавать временные файлы. Он использует только локальные исходники и стандартную библиотеку; временный каталог можно удалить после опыта.</p><pre><code>(
+  set -e
+  cd go/labs/input-contracts/records
+  lab=$(mktemp -d)
+  mkdir &quot;$lab/cache&quot; &quot;$lab/tmp&quot;
+  export GOCACHE=&quot;$lab/cache&quot; TMPDIR=&quot;$lab/tmp&quot; GOTMPDIR=&quot;$lab/tmp&quot;
+  export GOENV=off GOWORK=off GO111MODULE=off GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off CGO_ENABLED=0
+  go version
+  go run .
+  go test -count=1 -v
+)</code></pre>
+<p>Точный stdout программы до вывода теста:</p><pre><code>one Read: n=2 data="AB" ok
+record 1: n=4 data="ABCD" ok
+record 2: n=4 data="WXYZ" ok
+record 3: n=0 data="" EOF
+short: n=3 data="ABC" ErrUnexpectedEOF</code></pre>
+<p><a href="https://pkg.go.dev/io#ReadFull">Контракт ReadFull</a> гарантирует <code>err == nil</code>, когда буфер заполнен. Если источник сообщает ошибку одновременно с байтами, заполнившими буфер, эта ошибка отбрасывается. Другие ошибки источника могут прервать чтение; количество уже полученных байтов остаётся в <code>n</code>. <code>ReadFull</code> не определяет границы переменной записи и не восстанавливает недостающие данные.</p>
+<p>В примере на странице чтение записи вынесено в функцию <code>readRecord</code>. Замените в ней <code>io.ReadFull</code> одним вызовом <code>Read</code> и проверьте, какие случаи перестали проходить.</p>
+<div data-playground="go" data-playground-format="single" data-playground-tests="TestReadRecord">
+<pre><code>package main
+
+import (
+	&quot;errors&quot;
+	&quot;fmt&quot;
+	&quot;io&quot;
+)
+
+type shortReader struct{ data []byte }
+
+func (r *shortReader) Read(p []byte) (int, error) {
+	if len(p) == 0 {
+		return 0, nil
+	}
+	if len(r.data) == 0 {
+		return 0, io.EOF
+	}
+	if len(p) &gt; 2 {
+		p = p[:2]
+	}
+	n := copy(p, r.data)
+	r.data = r.data[n:]
+	return n, nil
+}
+func label(err error) string {
+	switch {
+	case err == nil:
+		return &quot;ok&quot;
+	case errors.Is(err, io.EOF):
+		return &quot;EOF&quot;
+	case errors.Is(err, io.ErrUnexpectedEOF):
+		return &quot;ErrUnexpectedEOF&quot;
+	default:
+		return &quot;error&quot;
+	}
+}
+func readRecord(r io.Reader, b []byte) (int, error) { return io.ReadFull(r, b) }
+
+func main() {
+	one := &amp;shortReader{[]byte(&quot;ABCDWXYZ&quot;)}
+	b := make([]byte, 4)
+	n, err := one.Read(b)
+	fmt.Printf(&quot;one Read: n=%d data=%q %s\n&quot;, n, b[:n], label(err))
+	full := &amp;shortReader{[]byte(&quot;ABCDWXYZ&quot;)}
+	for i := 1; i &lt;= 3; i++ {
+		n, err = readRecord(full, b)
+		fmt.Printf(&quot;record %d: n=%d data=%q %s\n&quot;, i, n, b[:n], label(err))
+	}
+	short := &amp;shortReader{[]byte(&quot;ABC&quot;)}
+	n, err = readRecord(short, b)
+	fmt.Printf(&quot;short: n=%d data=%q %s\n&quot;, n, b[:n], label(err))
+}
+</code></pre>
+<template><pre><code>package main
+import (&quot;errors&quot;; &quot;io&quot;; &quot;testing&quot;)
+func TestReadRecord(t *testing.T) {
+ for _, c := range []struct{ input string; n int; want error }{{&quot;ABCD&quot;,4,nil},{&quot;&quot;,0,io.EOF},{&quot;ABC&quot;,3,io.ErrUnexpectedEOF}} {
+  b := make([]byte,4); n, err := readRecord(&amp;shortReader{[]byte(c.input)}, b)
+  if n != c.n || !errors.Is(err,c.want) || string(b[:n]) != c.input { t.Errorf(&quot;%q: n=%d data=%q err=%v; want n=%d err=%v&quot;,c.input,n,b[:n],err,c.n,c.want) }
+ }
+}
+</code></pre></template>
+</div>
+<h2>Попробуйте самостоятельно</h2>
+<p>В копии программы замените усечённый вход <code>ABC</code> на <code>A</code>, а затем на пустую строку. Запишите ожидаемые <code>n</code> и категорию до запуска: для одного байта — <code>1 / ErrUnexpectedEOF</code>, для пустой строки — <code>0 / EOF</code>. Добавьте оба случая в тест, проверяя также полученные байты.</p>

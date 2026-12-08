@@ -519,6 +519,65 @@ for (const slug of selectedVolumes) {
       equal((figure.match(/<(?:button|input|select|textarea)\b/gi) || []).length, 0, slug + ': static subject scene has no untested controls ' + id);
       subjectFigures++;
     }
+  } else if (slug === 'rust') {
+    // Read the emitted HTML structure for the same document and direct-child
+    // selectors used by playground.js. Template content is outside the document.
+    const mounts = [], stack = [];
+    const voidTags = new Set('area base br col embed hr img input link meta param source track wbr'.split(' '));
+    const tags = /<!--[\s\S]*?-->|<(script|style|textarea|title)\b(?:[^"'<>]|"[^"]*"|'[^']*')*>[\s\S]*?<\/\1\s*>|<(\/?)([a-z][\w:-]*)((?:[^"'<>]|"[^"]*"|'[^']*')*)>/gi;
+    for (const token of page.matchAll(tags)) {
+      if (!token[3]) continue;
+      const tag = token[3].toLowerCase();
+      if (token[2]) {
+        const open = stack.findLastIndex(node => node.tag === tag);
+        if (open !== -1) {
+          stack[open].end = token.index;
+          stack.length = open;
+        }
+        continue;
+      }
+      const attrs = new Map();
+      for (const [, name, double, single, bare] of token[4].matchAll(/\s+([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g)) {
+        const key = name.toLowerCase();
+        if (!attrs.has(key)) attrs.set(key, double ?? single ?? bare ?? '');
+      }
+      const parent = stack.at(-1);
+      const article = tag === 'article' ? attrs.get('id') : parent?.article;
+      const inert = parent?.inert || parent?.tag === 'template';
+      const node = {tag, attrs, article, inert, children: [], start: token.index + token[0].length};
+      parent?.children.push(node);
+      if (!inert && attrs.has('data-playground')) mounts.push(node);
+      if (!voidTags.has(tag) && !token[4].endsWith('/')) stack.push(node);
+    }
+    const content = node => page.slice(node.start, node.end ?? node.start);
+    equal(mounts.length, 2, slug + ': exactly two playground mounts on the page');
+    for (const [chapter, signature, tests] of [
+      ['rust-01-ready-queue', 'fn count_ready(queue: &amp;str)', ['mixed', 'waiting', 'empty_and_blank_lines', 'exact_prefix']],
+      ['rust-02-ownership', 'fn count_ready(queue: String)', ['borrows_and_preserves_owner', 'waiting_and_empty']],
+    ]) {
+      const label = slug + ': ' + chapter;
+      const exercises = mounts.filter(node => node.article === chapter && node.attrs.get('data-playground') === 'rust');
+      equal(exercises.length, 1, label + ': one Rust playground');
+      const exercise = exercises[0];
+      const names = exercise.attrs.get('data-playground-tests');
+      equal(names?.trim().split(/\s+/).join(' '), tests.map(name => 'fixed_tests::' + name).join(' '),
+        label + ': exact pinned test names');
+      const templates = exercise.children.filter(node => node.tag === 'template');
+      equal(templates.length, 1, label + ': one direct pinned test template');
+      const sources = exercise.children.filter(node => node.tag === 'pre');
+      equal(sources.length, 1, label + ': one direct source listing');
+      const sourceCode = sources[0].children.filter(node => node.tag === 'code');
+      equal(sourceCode.length, 1, label + ': one source code element');
+      const source = content(sourceCode[0]);
+      ok(source.includes(signature) && /\bfn main\(\)/.test(source), label + ': Rust starter source');
+      const pinned = templates[0].children.filter(node => node.tag === 'pre')
+        .flatMap(node => node.children.filter(child => child.tag === 'code'));
+      equal(pinned.length, 1, label + ': one pinned test listing');
+      const pinnedSource = content(pinned[0]);
+      ok(/#\[cfg\(test\)\]\s*mod fixed_tests\s*\{/.test(pinnedSource), label + ': fixed_tests module');
+      const declared = [...pinnedSource.matchAll(/#\[test\]\s*fn\s+(\w+)\s*\(/g)].map(match => match[1]);
+      equal(declared.join(' '), tests.join(' '), label + ': exact pinned test functions');
+    }
   } else if (slug !== 's3') {
     // MinIO/Ceph still validate their existing interactive graph progressions.
     // S3 uses the concrete byte-encoding figure checked above.
