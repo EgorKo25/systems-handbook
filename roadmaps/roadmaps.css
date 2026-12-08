@@ -7,9 +7,8 @@
   --line: #c4cfca;
   --accent: #096459;
   --soft: #e8f2ec;
-  --sketch-paper: #e9efeb;
-  --sketch-filter: grayscale(1) brightness(1.10) contrast(.96);
-  --sketch-blend: multiply;
+  --tile-surface: #f8faf9;
+  --tile-glow: #e5eeea;
   font: 16px / 1.55 system-ui, sans-serif;
 }
 
@@ -22,9 +21,8 @@
     --line: #45595f;
     --accent: #90decb;
     --soft: #243d3b;
-    --sketch-paper: #22343b;
-    --sketch-filter: grayscale(1) invert(1) brightness(.82) contrast(1.35);
-    --sketch-blend: screen;
+    --tile-surface: #1c2a31;
+    --tile-glow: #2a4248;
   }
 }
 
@@ -36,9 +34,8 @@
   --line: #45595f;
   --accent: #90decb;
   --soft: #243d3b;
-  --sketch-paper: #22343b;
-  --sketch-filter: grayscale(1) invert(1) brightness(.82) contrast(1.35);
-  --sketch-blend: screen;
+  --tile-surface: #1c2a31;
+  --tile-glow: #2a4248;
 }
 
 :root[data-theme="light"] { color-scheme: light; }
@@ -75,13 +72,14 @@ h1, h2, h3 { line-height: 1.18; letter-spacing: -.025em; }
 }
 
 .tile {
+  position: relative;
   display: flex;
   height: 100%;
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: .8rem;
-  background: var(--paper);
+  border-radius: 1rem;
+  background: radial-gradient(ellipse at 50% 27%, var(--tile-glow), transparent 70%), var(--tile-surface);
   color: var(--ink);
   text-decoration: none;
   transition: box-shadow .22s ease, border-color .22s ease, transform .22s ease;
@@ -93,34 +91,49 @@ h1, h2, h3 { line-height: 1.18; letter-spacing: -.025em; }
 }
 .tile-art {
   position: relative;
-  isolation: isolate;
   display: block;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 1.56;
   flex: none;
-  background-color: var(--sketch-paper);
-  border-bottom: 1px solid var(--line);
 }
 .tile-art::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: calc(.5rem + var(--sketch-drop, 0%)) 5% auto;
+  aspect-ratio: 3 / 2;
   background: url("route-sketches.webp") no-repeat var(--sketch-position) / 300% 300%;
-  filter: var(--sketch-filter);
-  mix-blend-mode: var(--sketch-blend);
 }
 .tile-frontend { --sketch-position: 0 0; }
-.tile-documents { --sketch-position: 100% 100%; }
+.tile-documents { --sketch-position: 100% 100%; --sketch-drop: 11%; }
 .tile-go { --sketch-position: 100% 0; }
 .tile-systems { --sketch-position: 0 50%; }
-.tile-rust { --sketch-position: 50% 50%; }
-.tile-data { --sketch-position: 100% 50%; }
-.tile-delivery { --sketch-position: 0 100%; }
-.tile-practicum { --sketch-position: 50% 100%; }
-.tile-copy { display: grid; align-content: start; gap: .55rem; padding: 1rem 2.7rem 1.2rem 1rem; position: relative; }
-.tile-copy::after { content: "↗" / ""; position: absolute; inset: .95rem .95rem auto auto; color: var(--accent); }
+.tile-rust { --sketch-position: 50% 50%; --sketch-drop: 6%; }
+.tile-data { --sketch-position: 100% 50%; --sketch-drop: 6%; }
+.tile-delivery { --sketch-position: 0 100%; --sketch-drop: 7%; }
+.tile-practicum { --sketch-position: 50% 100%; --sketch-drop: 10%; }
+.tile-copy { display: grid; align-content: start; gap: .55rem; padding: 0 1.15rem 1.25rem; }
 .tile h2 { font-size: clamp(1.25rem, 2vw, 1.6rem); }
 .tile p { color: var(--muted); line-height: 1.43; }
-.tile small { color: var(--accent); font-weight: 650; }
+.tile-status {
+  position: absolute;
+  inset: .75rem .85rem auto auto;
+  padding: .23rem .55rem;
+  border: 1px solid var(--line);
+  border-radius: .28rem;
+  background: var(--soft);
+  color: var(--accent);
+  font-size: .75rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.tile-status::before {
+  content: "";
+  position: absolute;
+  inset: auto .62rem 100% auto;
+  width: .43rem;
+  height: .8rem;
+  background: currentColor;
+  opacity: .6;
+}
 .route {
   margin-block-start: 2rem;
   padding-block-start: .4rem;
