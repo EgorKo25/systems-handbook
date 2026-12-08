@@ -32,6 +32,9 @@ FRONTEND_ROUTE_FILES = {
     "frontend-route/route.css",
     "frontend-route/route.js",
 }
+ROADMAP_FILES = {
+    "roadmaps/index.html", "roadmaps/roadmaps.css", "roadmaps/roadmaps.js",
+}
 BOOKS = set(VOLUME_TITLES)
 CACHE_LAB_MODELS = {"cache/sources/eviction.js", "cache/sources/resource-labs.js", "cache/sources/resp-lab.js"}
 # These maintenance checks read chapter sources, which are deliberately absent
@@ -84,7 +87,8 @@ def is_reading_file(name: str) -> bool:
         return False
     if name in FOUNDATION_AUTHORING_FILES or name in AUTHOR_HANDOFF_FILES:
         return False
-    if name in ROOT_FILES or name in PLAYGROUND_READER_ASSETS or name in FRONTEND_ROUTE_FILES:
+    if (name in ROOT_FILES or name in PLAYGROUND_READER_ASSETS
+            or name in FRONTEND_ROUTE_FILES or name in ROADMAP_FILES):
         return True
     if name in CACHE_LAB_MODELS:
         return True  # Node laboratory checks require these same browser models.
@@ -131,7 +135,7 @@ def export_site(source: Path, output: Path, revision: str, *, replace: bool = Fa
         raise ValueError("output cannot replace the repository or one of its parents")
     if output.is_relative_to(source):
         first = output.relative_to(source).parts[0]
-        if first in BOOKS | {"labs-personal", "guide", "checks", ".git", ".github", "scripts", "tests"}:
+        if first in BOOKS | {"labs-personal", "guide", "checks", "roadmaps", ".git", ".github", "scripts", "tests"}:
             raise ValueError("output overlaps source or authoring material")
     if output.exists() and (not output.is_dir() or any(output.iterdir())):
         if not replace or not output.is_dir():

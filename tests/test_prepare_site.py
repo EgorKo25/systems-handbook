@@ -53,6 +53,16 @@ class ExportTests(unittest.TestCase):
         subprocess.run(["git", "-C", str(self.source), "add", "."], check=True)
         self.write("cache/labs/private-untracked.txt", "must remain local")
 
+    def test_export_includes_only_roadmap_reader_files(self):
+        expected = {"index.html", "roadmaps.css", "roadmaps.js"}
+        for name in expected | {"working-notes.txt"}:
+            self.write(f"roadmaps/{name}", name)
+        subprocess.run(["git", "-C", str(self.source), "add", "roadmaps"], check=True)
+
+        output = self.root / "site"
+        MODULE.export_site(self.source, output, "a" * 40)
+        self.assertEqual({path.name for path in (output / "roadmaps").iterdir()}, expected)
+
     def write(self, name, data):
         path = self.source / name
         path.parent.mkdir(parents=True, exist_ok=True)
