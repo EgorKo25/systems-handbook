@@ -1,0 +1,55 @@
+.frontend-roadmaps {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 16px;
+    margin-block: 28px;
+}
+
+.frontend-roadmaps article {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    background: var(--reader-paper, #fffcf5);
+    border: 1px solid var(--reader-line, #d9ded8);
+    border-radius: 16px;
+    padding: clamp(16px, 3vw, 26px);
+    min-width: 0;
+}
+
+.frontend-roadmaps article:first-child {
+    background: var(--reader-soft, #e8f2ec);
+}
+
+.frontend-roadmaps h2 {
+    margin: 0;
+    font: 700 clamp(20px, 3vw, 28px)/1.2 var(--sans, system-ui);
+    overflow-wrap: anywhere;
+}
+
+.frontend-roadmaps p {
+    margin: 10px 0 16px;
+    color: var(--reader-muted, #5a696e);
+    font: 15px/1.5 var(--sans, system-ui);
+}
+
+.frontend-roadmaps a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: auto;
+    font: 700 15px/1.4 var(--sans, system-ui);
+    overflow-wrap: anywhere;
+}
+
+.frontend-roadmaps a:focus-visible {
+    outline: 2px solid var(--reader-accent, #0c6b63);
+    outline-offset: 4px;
+}
+
+@media (max-width: 580px) {
+    .frontend-roadmaps {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        margin-block: 20px;
+    }
+}

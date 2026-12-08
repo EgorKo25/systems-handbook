@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Стать Frontend-разработчиком · Техатлас</title>
+  <link rel="stylesheet" href="route.css">
+  <script defer src="model.js"></script>
+  <script defer src="route.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">К содержанию</a>
+  <header class="site-header">
+    <nav class="page-width" aria-label="Хлебные крошки">
+      <ol class="breadcrumb">
+        <li><a href="../index.html">Техатлас</a></li>
+        <li aria-current="page">Маршрут Frontend</li>
+      </ol>
+    </nav>
+  </header>
+  <main class="page-width" id="main" tabindex="-1">
+    <header class="route-header">
+      <h1>Стать Frontend-разработчиком</h1>
+      <p>Демонстрационный маршрут. Отмечайте уроки прочитанными, чтобы открывать разделы по порядку.</p>
+    </header>
+    <section class="panel" aria-labelledby="first-chapter-title">
+      <h2 id="first-chapter-title">Первая глава</h2>
+      <ul>
+        <li><a href="html-card.html">HTML: заголовок и текст карточки</a></li>
+        <li><a href="html-card.html#practice">Самостоятельная практика</a></li>
+      </ul>
+    </section>
+    <section class="panel route-overview" aria-labelledby="route-title">
+      <h2 id="route-title">Разделы маршрута</h2>
+      <p id="route-status" role="status" aria-atomic="true"></p>
+      <ol id="route-tree" role="list" aria-labelledby="route-title"></ol>
+      <p id="route-storage" hidden></p>
+      <noscript><p>Для интерактивного маршрута нужен JavaScript.</p></noscript>
+    </section>
+    <section class="panel lesson-panel" aria-labelledby="section-title">
+      <div class="section-header">
+        <h2 id="section-title" tabindex="-1">Уроки раздела</h2>
+        <p id="section-count"></p>
+      </div>
+      <progress id="section-progress" max="100" value="0" aria-label="Прогресс раздела" aria-describedby="section-count"></progress>
+      <ol id="section-lessons" role="list"></ol>
+      <aside id="network-reading" aria-labelledby="network-reading-title" hidden>
+        <h3 id="network-reading-title">Дополнительное чтение</h3>
+        <ul>
+          <li><a href="../networks/index.html#network-packet-journey-title">Один HTTP-запрос — два Ethernet-участка</a></li>
+          <li><a href="../networks/index.html#diag-http-timing">Как разложить время HTTP-запроса</a></li>
+        </ul>
+      </aside>
+      <button id="next-section" type="button" hidden>Открыть следующий раздел</button>
+    </section>
+  </main>
+</body>
+</html>

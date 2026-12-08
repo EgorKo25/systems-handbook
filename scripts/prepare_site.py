@@ -23,6 +23,15 @@ ROOT_FILES = {
 PLAYGROUND_READER_ASSETS = {
     "playground-inline/playground.css", "playground-inline/playground.js",
 }
+FRONTEND_ROUTE_FILES = {
+    "frontend-route/html-card.html",
+    "frontend-route/home.css",
+    "frontend-route/home.js",
+    "frontend-route/index.html",
+    "frontend-route/model.js",
+    "frontend-route/route.css",
+    "frontend-route/route.js",
+}
 BOOKS = set(VOLUME_TITLES)
 CACHE_LAB_MODELS = {"cache/sources/eviction.js", "cache/sources/resource-labs.js", "cache/sources/resp-lab.js"}
 # These maintenance checks read chapter sources, which are deliberately absent
@@ -75,7 +84,7 @@ def is_reading_file(name: str) -> bool:
         return False
     if name in FOUNDATION_AUTHORING_FILES or name in AUTHOR_HANDOFF_FILES:
         return False
-    if name in ROOT_FILES or name in PLAYGROUND_READER_ASSETS:
+    if name in ROOT_FILES or name in PLAYGROUND_READER_ASSETS or name in FRONTEND_ROUTE_FILES:
         return True
     if name in CACHE_LAB_MODELS:
         return True  # Node laboratory checks require these same browser models.
