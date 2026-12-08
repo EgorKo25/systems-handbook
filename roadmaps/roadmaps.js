@@ -25,10 +25,12 @@
     for (const direction of directions) direction.hidden = direction !== selected;
     if (!focus && !selected) return;
 
-    const destination = selected === target ? selected.querySelector('h2') : target;
-    if (destination) {
-      destination.focus({ preventScroll: true });
-      destination.scrollIntoView();
+    if (selected === target) {
+      selected.querySelector('h2').focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    } else if (target) {
+      target.focus({ preventScroll: true });
+      target.scrollIntoView();
     }
   }
 

@@ -17,12 +17,12 @@
     <div id="catalog">
       <header class="hero">
         <h1>Учебные направления</h1>
-        <p>Выберите, чем хотите заняться. Главы из одной книги могут входить в разные направления. Внутри каждого готового направления есть задания с проверяемым результатом.</p>
+        <p>Выберите, чем хотите заняться. Один и тот же том может пригодиться в нескольких направлениях.</p>
       </header>
       <nav id="routes" aria-label="Все учебные направления" tabindex="-1">
         <ul class="route-index">
           <li><a class="tile tile-frontend" href="#frontend"><span class="tile-art" aria-hidden="true"></span>
-            <div class="tile-copy"><h2>Магия фронтенда</h2><p>Сделайте HTML-страницу, откройте её в браузере и измените результат.</p></div></a></li>
+            <div class="tile-copy"><h2>Магия фронтенда</h2><p>Создайте HTML-страницу и проверьте свои правки в браузере.</p></div></a></li>
           <li><a class="tile tile-documents" href="#documents"><span class="tile-art" aria-hidden="true"></span>
             <div class="tile-copy"><h2>Документы как искусство</h2><p>Напишите инструкцию, по которой другой человек сможет повторить опыт.</p></div></a></li>
           <li><a class="tile tile-go" href="#go"><span class="tile-art" aria-hidden="true"></span>
@@ -60,7 +60,7 @@
         </div></li>
         <li class="stage" id="frontend-practice" tabindex="-1"><div>
           <h3>Самостоятельная практика</h3>
-          <p class="goal">Повторить разметку без готовых элементов и сохранить исходную работу.</p>
+          <p class="goal">Повторить разметку без копирования готового примера и сохранить исходную работу.</p>
           <ul aria-label="Чтение"><li><a href="../frontend-route/html-card.html#practice">Самостоятельная практика</a></li></ul>
           <p class="exercise"><strong>Практика.</strong> Сделайте отдельную копию файла, напишите заголовок и абзац самостоятельно и проверьте оба элемента в браузере.</p>
           <label hidden><input type="checkbox" aria-label="Пройдено · Самостоятельная практика">Пройдено</label>
@@ -73,7 +73,7 @@
       <header class="route-header">
         <a class="back" href="#routes">← Все направления</a>
         <h2 class="route-title" id="documents-title" tabindex="-1">Документы как искусство</h2>
-        <p class="route-summary">Напишите инструкцию, по которой другой человек сможет проверить учебный выпуск, объяснить отказ и решить, стоит ли переключать трафик.</p>
+        <p class="route-summary">Подготовьте инструкцию проверки учебного выпуска. Начните со схемы, затем повторите опыт, если у вас есть стенд из практикума.</p>
         <ul class="volume-links" aria-label="Тома и курсы направления"><li><a href="../practicum/index.html">Практикум</a></li><li><a href="../networks/index.html">Сети</a></li><li><a href="../git/index.html">Git</a></li></ul>
       </header>
       <div class="route-info" hidden><output aria-live="polite"></output><a data-next-link hidden></a></div>
@@ -81,29 +81,29 @@
         <li class="stage" id="documents-P14-manual-release-section-1" tabindex="-1"><div>
           <h3>Зафиксируйте исходные условия</h3>
           <p class="goal">Читатель знает, какой выпуск он проверяет, где проходит проверка и когда надо остановиться.</p>
-          <ul aria-label="Чтение"><li><a href="../practicum/index.html#P14-manual-release-section-1">Практикум · заявка и исходные условия</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> Выберите учебный прокси и тестовую операцию. Запишите версию выпуска, адрес на стенде, нужные права, исходное состояние и условие возврата. Укажите, как читатель подтвердит каждую предпосылку.</p>
+          <ul aria-label="Чтение"><li><a href="../practicum/index.html#P14-manual-release-section-1">Практикум · заявка и исходные условия</a></li><li><a href="../practicum/index.html#pc-release-promotion">Условная схема допуска</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> По условной схеме выпуска запишите, какую версию проверяет читатель, какие данные ему нужны и при каком результате следует вернуть прежнюю версию. Для проверки на собственном стенде отдельно перечислите его адреса, права и состояние до запуска.</p>
           <label hidden><input type="checkbox" aria-label="Пройдено · Зафиксируйте исходные условия">Пройдено</label>
         </div></li>
-        <li class="stage" id="documents-P14-manual-release-section-4" tabindex="-1"><div>
+        <li class="stage" id="documents-pc-release-promotion" tabindex="-1"><div>
           <h3>Покажите два исхода проверки</h3>
           <p class="goal">По инструкции можно отличить ответ проверки доступности от корректного результата операции.</p>
-          <ul aria-label="Чтение"><li><a href="../practicum/index.html#P14-manual-release-section-4">Практикум · отчёт и проверка кандидата</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> На учебном стенде запишите команду и фактический вывод для двух случаев: операция проходит и проверка доступности проходит, а операция возвращает неверный результат. Для каждого случая укажите ожидаемый вывод и решение о переключении.</p>
+          <ul aria-label="Чтение"><li><a href="../practicum/index.html#pc-release-promotion">Условная схема допуска</a></li><li><a href="../practicum/index.html#P14-manual-release-section-3">Как подойти к работе</a></li><li><a href="../practicum/index.html#P14-manual-release-section-4">Что включить в отчёт</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> Разберите по схеме два случая. В первом операция проходит, во втором проверка доступности проходит, а операция возвращает неверный результат. Для каждого запишите ожидаемое наблюдение и решение о переключении. На подготовленном стенде добавьте фактический вывод команд.</p>
           <label hidden><input type="checkbox" aria-label="Пройдено · Покажите два исхода проверки">Пройдено</label>
         </div></li>
         <li class="stage" id="documents-tlsdeep-diagnostics" tabindex="-1"><div>
           <h3>Объясните, где произошёл отказ</h3>
           <p class="goal">Схема показывает, какая часть запроса уже сработала и что именно осталось проверить.</p>
           <ul aria-label="Чтение"><li><a href="../networks/index.html#tlsdeep-diagnostics">Сети · как последовательно объяснить отказ HTTPS</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> Нарисуйте путь от клиента через прокси к приложению. Подпишите, чем подтверждены DNS, TCP, TLS и ответ приложения. Рядом со схемой объясните, почему полученный HTTP-ответ ещё не доказывает, что операция выполнена правильно.</p>
+          <p class="exercise"><strong>Практика.</strong> В предыдущем опыте кандидат проверялся напрямую, а прокси продолжал вести трафик на Blue. Теперь нарисуйте отдельный запрос к сервису через прокси по HTTPS поверх TCP. Отметьте, чем проверить DNS, TCP и TLS между клиентом и прокси и какие наблюдения подтверждают обращение прокси к приложению.</p>
           <label hidden><input type="checkbox" aria-label="Пройдено · Объясните, где произошёл отказ">Пройдено</label>
         </div></li>
         <li class="stage" id="documents-06-diffs-section-1" tabindex="-1"><div>
           <h3>Отдайте инструкцию на проверку</h3>
           <p class="goal">Ревьюер видит, что изменилось, и может повторить проверку без устных подсказок.</p>
           <ul aria-label="Чтение"><li><a href="../git/index.html#06-diffs-section-1">Git · сначала назвать два состояния</a></li><li><a href="../git/index.html#06-diffs-section-6">Git · проверить применимость и смысл</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> Сохраните инструкцию в Git и передайте ссылку на коммит. Попросите другого читателя повторить оба случая из исходного состояния. По его отчёту исправьте первый невоспроизводимый шаг и покажите правку в diff.</p>
+          <p class="exercise"><strong>Практика.</strong> Сохраните инструкцию в Git и передайте ссылку на коммит. Попросите другого читателя пройти оба случая по схеме или на подготовленном стенде. По его отчёту уточните первый непонятный шаг и покажите правку в diff.</p>
           <label hidden><input type="checkbox" aria-label="Пройдено · Отдайте инструкцию на проверку">Пройдено</label>
         </div></li>
       </ol>
@@ -157,7 +157,7 @@
           <h3>Доставка и проверенный возврат</h3>
           <p class="goal">Испытывать тот же артефакт, который передаётся дальше, и проверять его по пользовательскому запросу.</p>
           <ul aria-label="Чтение"><li><a href="../gitlab/index.html#11-go-pipeline">Go-конвейер · собрать один раз и испытать те же байты</a></li><li><a href="../practicum/index.html#P14-manual-release">Практикум P14 · плохой выпуск и управляемый возврат</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> В подготовленном стенде P14 запустите два выпуска сервиса P09. Покажите, почему одного ответа /healthz мало, и проверьте через клиентский URL, что после возврата /greet?name=Go снова даёт ожидаемые сообщение и версию.</p>
+          <p class="exercise"><strong>Практика.</strong> В примере GitLab найдите, где задание verify сверяет SHA-256 сохранённого бинарника с манифестом. В личной ВМ настройте два выпуска и входной прокси по P14. После возврата проверьте через клиентский URL, что /greet?name=Go снова даёт ожидаемые сообщение и версию.</p>
           <label hidden><input type="checkbox" aria-label="Пройдено · Доставка и проверенный возврат">Пройдено</label>
         </div></li>
       </ol>
