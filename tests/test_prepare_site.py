@@ -55,13 +55,19 @@ class ExportTests(unittest.TestCase):
 
     def test_export_includes_only_roadmap_reader_files(self):
         expected = {"index.html", "roadmaps.css", "roadmaps.js", "route-sketches.webp"}
-        for name in expected | {"working-notes.txt"}:
+        for name in (expected - {"index.html"}) | {"working-notes.txt"}:
             self.write(f"roadmaps/{name}", name)
+        reader = '<!doctype html><head><meta charset="utf-8"><link rel="stylesheet" href="roadmaps.css"></head><h1>Directions</h1>'
+        page = self.write("roadmaps/index.html", reader)
         subprocess.run(["git", "-C", str(self.source), "add", "roadmaps"], check=True)
 
         output = self.root / "site"
         MODULE.export_site(self.source, output, "a" * 40)
         self.assertEqual({path.name for path in (output / "roadmaps").iterdir()}, expected)
+        rendered = (output / "roadmaps/index.html").read_text(encoding="utf-8")
+        self.assertEqual(rendered, MODULE.apply_reader_preferences(reader, home=True))
+        self.assertLess(rendered.index("library-preferences-bootstrap-v1"), rendered.index("roadmaps.css"))
+        self.assertEqual(page.read_text(encoding="utf-8"), reader)
 
     def write(self, name, data):
         path = self.source / name

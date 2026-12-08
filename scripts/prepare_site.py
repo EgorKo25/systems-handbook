@@ -14,6 +14,7 @@ import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.publication import VOLUME_TITLES
+from scripts.reader_preferences import enhance as apply_reader_preferences
 
 ROOT_FILES = {
     ".nojekyll", "index.html", "library-stats.json", "published-volumes.json",
@@ -161,7 +162,11 @@ def export_site(source: Path, output: Path, revision: str, *, replace: bool = Fa
                 raise ValueError(f"tracked reading file missing or outside source: {name}")
             target = stage / name
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(path, target)
+            if name == "roadmaps/index.html":
+                page = apply_reader_preferences(path.read_text(encoding="utf-8"), home=True)
+                target.write_text(page, encoding="utf-8")
+            else:
+                shutil.copyfile(path, target)
         (stage / ".nojekyll").touch()
         (stage / "site-version.json").write_text(
             json.dumps({"revision": revision, "format": 1}, indent=2) + "\n", encoding="utf-8"

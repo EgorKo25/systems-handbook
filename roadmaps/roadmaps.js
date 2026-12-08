@@ -3,13 +3,6 @@
   const notice = document.querySelector('#local-progress-note');
   const stagesByKey = new Map();
 
-  try {
-    const theme = localStorage.getItem('library-theme-v1');
-    if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
-  } catch {
-    // All reading links remain usable with storage disabled.
-  }
-
   const catalog = document.querySelector('#catalog');
   const directions = [...document.querySelectorAll('[data-direction]')];
 

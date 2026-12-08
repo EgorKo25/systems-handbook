@@ -1,41 +1,35 @@
 :root {
   color-scheme: light dark;
-  --canvas: #f4f1e9;
-  --paper: #fffcf5;
-  --ink: #202d34;
-  --muted: #506065;
-  --line: #c4cfca;
-  --accent: #096459;
-  --soft: #e8f2ec;
-  --tile-surface: #f8faf9;
-  --tile-glow: #e5eeea;
+  --canvas: var(--reader-bg, #f4f1e9);
+  --paper: var(--reader-paper, #fffcf5);
+  --ink: var(--reader-text, #202d34);
+  --muted: var(--reader-muted, #506065);
+  --line: var(--reader-line, #c4cfca);
+  --accent: var(--reader-accent, #096459);
+  --soft: var(--reader-soft, #e8f2ec);
   font: 16px / 1.55 system-ui, sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --canvas: #142027;
-    --paper: #1c2a31;
-    --ink: #e4e8e1;
-    --muted: #b4c1be;
-    --line: #45595f;
-    --accent: #90decb;
-    --soft: #243d3b;
-    --tile-surface: #1c2a31;
-    --tile-glow: #2a4248;
+    --canvas: var(--reader-bg, #142027);
+    --paper: var(--reader-paper, #1c2a31);
+    --ink: var(--reader-text, #e4e8e1);
+    --muted: var(--reader-muted, #b4c1be);
+    --line: var(--reader-line, #45595f);
+    --accent: var(--reader-accent, #90decb);
+    --soft: var(--reader-soft, #243d3b);
   }
 }
 
 :root[data-theme="dark"] {
-  --canvas: #142027;
-  --paper: #1c2a31;
-  --ink: #e4e8e1;
-  --muted: #b4c1be;
-  --line: #45595f;
-  --accent: #90decb;
-  --soft: #243d3b;
-  --tile-surface: #1c2a31;
-  --tile-glow: #2a4248;
+  --canvas: var(--reader-bg, #142027);
+  --paper: var(--reader-paper, #1c2a31);
+  --ink: var(--reader-text, #e4e8e1);
+  --muted: var(--reader-muted, #b4c1be);
+  --line: var(--reader-line, #45595f);
+  --accent: var(--reader-accent, #90decb);
+  --soft: var(--reader-soft, #243d3b);
 }
 
 :root[data-theme="light"] { color-scheme: light; }
@@ -79,7 +73,8 @@ h1, h2, h3 { line-height: 1.18; letter-spacing: -.025em; }
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 1rem;
-  background: radial-gradient(ellipse at 50% 27%, var(--tile-glow), transparent 70%), var(--tile-surface);
+  background-color: var(--paper);
+  background-image: radial-gradient(ellipse at 50% 27%, var(--soft), transparent 70%);
   color: var(--ink);
   text-decoration: none;
   transition: box-shadow .22s ease, border-color .22s ease, transform .22s ease;
@@ -124,15 +119,6 @@ h1, h2, h3 { line-height: 1.18; letter-spacing: -.025em; }
   font-size: .75rem;
   font-weight: 700;
   line-height: 1.3;
-}
-.tile-status::before {
-  content: "";
-  position: absolute;
-  inset: auto .62rem 100% auto;
-  width: .43rem;
-  height: .8rem;
-  background: currentColor;
-  opacity: .6;
 }
 .route {
   margin-block-start: 2rem;
