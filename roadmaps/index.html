@@ -24,7 +24,7 @@
           <li><a class="tile tile-frontend" href="#frontend"><span class="tile-art" aria-hidden="true"></span>
             <div class="tile-copy"><h2>Магия фронтенда</h2><p>Создайте HTML-страницу и проверьте свои правки в браузере.</p></div></a></li>
           <li><a class="tile tile-documents" href="#documents"><span class="tile-art" aria-hidden="true"></span>
-            <div class="tile-copy"><h2>Документы как искусство</h2><p>Напишите инструкцию, по которой другой человек сможет повторить опыт.</p></div></a></li>
+            <div class="tile-copy"><small>В подготовке</small><h2>Документы как искусство</h2><p>Проведите документ в 1С и сверьте, как меняются остатки.</p></div></a></li>
           <li><a class="tile tile-go" href="#go"><span class="tile-art" aria-hidden="true"></span>
             <div class="tile-copy"><h2>Go и современная микросервисная архитектура</h2><p>Соберите учебный HTTP-сервис и проследите его путь от кода до запуска.</p></div></a></li>
           <li><a class="tile tile-systems" href="#systems"><span class="tile-art" aria-hidden="true"></span>
@@ -37,8 +37,6 @@
             <div class="tile-copy"><h2>Выпуск, который можно откатить</h2><p>Проведите изменение через сборку, проверку и выкладку в кластер.</p></div></a></li>
           <li><a class="tile tile-practicum" href="#practicum"><span class="tile-art" aria-hidden="true"></span>
             <div class="tile-copy"><h2>Дежурство по сервису</h2><p>Установите, где перестал работать запрос, и подтвердите восстановление.</p></div></a></li>
-          <li><a class="tile tile-one-c" href="#one-c"><span class="tile-art" aria-hidden="true"></span>
-            <div class="tile-copy"><small>В подготовке</small><h2>1С и складской учёт</h2><p>Проведите поступление и сверьте движения документа с остатками.</p></div></a></li>
         </ul>
       </nav>
     </div>
@@ -67,47 +65,20 @@
         </div></li>
       </ol>
       <p class="route-summary">Следующие этапы в подготовке. Адаптивная вёрстка, JavaScript и DOM, запросы и состояния интерфейса, итоговый мини-проект.</p>
-      <div class="related"><h3>Связанные направления</h3><ul><li><a href="#documents">Документы как искусство</a></li><li><a href="#go">Go и современная микросервисная архитектура</a></li></ul></div>
+      <div class="related"><h3>Связанные направления</h3><ul><li><a href="#go">Go и современная микросервисная архитектура</a></li></ul></div>
     </section>
-    <section class="route" id="documents" aria-labelledby="documents-title" data-direction data-route>
+    <section class="route" id="documents" aria-labelledby="documents-title" data-direction>
       <header class="route-header">
         <a class="back" href="#routes">← Все направления</a>
         <h2 class="route-title" id="documents-title" tabindex="-1">Документы как искусство</h2>
-        <p class="route-summary">Подготовьте инструкцию проверки учебного выпуска. Начните со схемы, затем повторите опыт, если у вас есть стенд из практикума.</p>
-        <ul class="volume-links" aria-label="Тома и курсы направления"><li><a href="../practicum/index.html">Практикум</a></li><li><a href="../networks/index.html">Сети</a></li><li><a href="../git/index.html">Git</a></li></ul>
+        <p class="route-summary">Как в 1С документ «Поступление на склад» меняет остатки. Учебная база и урок в подготовке.</p>
       </header>
-      <div class="route-info" hidden><output aria-live="polite"></output><a data-next-link hidden></a></div>
-      <ol class="stages">
-        <li class="stage" id="documents-P14-manual-release-section-1" tabindex="-1"><div>
-          <h3>Зафиксируйте исходные условия</h3>
-          <p class="goal">Читатель знает, какой выпуск он проверяет, где проходит проверка и когда надо остановиться.</p>
-          <ul aria-label="Чтение"><li><a href="../practicum/index.html#P14-manual-release-section-1">Практикум · заявка и исходные условия</a></li><li><a href="../practicum/index.html#pc-release-promotion">Условная схема допуска</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> По условной схеме выпуска запишите, какую версию проверяет читатель, какие данные ему нужны и при каком результате следует вернуть прежнюю версию. Для проверки на собственном стенде отдельно перечислите его адреса, права и состояние до запуска.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Зафиксируйте исходные условия">Пройдено</label>
-        </div></li>
-        <li class="stage" id="documents-pc-release-promotion" tabindex="-1"><div>
-          <h3>Покажите два исхода проверки</h3>
-          <p class="goal">По инструкции можно отличить ответ проверки доступности от корректного результата операции.</p>
-          <ul aria-label="Чтение"><li><a href="../practicum/index.html#pc-release-promotion">Условная схема допуска</a></li><li><a href="../practicum/index.html#P14-manual-release-section-3">Как подойти к работе</a></li><li><a href="../practicum/index.html#P14-manual-release-section-4">Что включить в отчёт</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> Разберите по схеме два случая. В первом операция проходит, во втором проверка доступности проходит, а операция возвращает неверный результат. Для каждого запишите ожидаемое наблюдение и решение о переключении. На подготовленном стенде добавьте фактический вывод команд.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Покажите два исхода проверки">Пройдено</label>
-        </div></li>
-        <li class="stage" id="documents-tlsdeep-diagnostics" tabindex="-1"><div>
-          <h3>Объясните, где произошёл отказ</h3>
-          <p class="goal">Схема показывает, какая часть запроса уже сработала и что именно осталось проверить.</p>
-          <ul aria-label="Чтение"><li><a href="../networks/index.html#tlsdeep-diagnostics">Сети · как последовательно объяснить отказ HTTPS</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> В предыдущем опыте кандидат проверялся напрямую, а прокси продолжал вести трафик на Blue. Теперь нарисуйте отдельный запрос к сервису через прокси по HTTPS поверх TCP. Отметьте, чем проверить DNS, TCP и TLS между клиентом и прокси и какие наблюдения подтверждают обращение прокси к приложению.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Объясните, где произошёл отказ">Пройдено</label>
-        </div></li>
-        <li class="stage" id="documents-06-diffs-section-1" tabindex="-1"><div>
-          <h3>Отдайте инструкцию на проверку</h3>
-          <p class="goal">Ревьюер видит, что изменилось, и может повторить проверку без устных подсказок.</p>
-          <ul aria-label="Чтение"><li><a href="../git/index.html#06-diffs-section-1">Git · сначала назвать два состояния</a></li><li><a href="../git/index.html#06-diffs-section-6">Git · проверить применимость и смысл</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> Сохраните инструкцию в Git и передайте ссылку на коммит. Попросите другого читателя пройти оба случая по схеме или на подготовленном стенде. По его отчёту уточните первый непонятный шаг и покажите правку в diff.</p>
-          <label hidden><input type="checkbox" aria-label="Пройдено · Отдайте инструкцию на проверку">Пройдено</label>
-        </div></li>
+      <ol class="planned-steps">
+        <li>В пустой учебной базе завести «Кабель» и «Переходник». Создать документ «Поступление на склад» с двумя строками: 5 кабелей и 3 переходника.</li>
+        <li>Записать документ без проведения и убедиться, что он сохранился, а движений по нему нет.</li>
+        <li>Провести документ, найти две строки прихода и сверить их с текущими остатками.</li>
+        <li>Провести документ повторно без правок. Убедиться, что в движениях остались те же две строки, а остатки по-прежнему составляют 5 кабелей и 3 переходника.</li>
       </ol>
-      <div class="related"><h3>Связанные направления</h3><ul><li><a href="#frontend">Магия фронтенда</a></li><li><a href="#delivery">Выпуск, который можно откатить</a></li></ul></div>
     </section>
     <section class="route" id="go" aria-labelledby="go-title" data-direction data-route>
       <header class="route-header">
@@ -309,7 +280,7 @@
         <a class="back" href="#routes">← Все направления</a>
         <h2 class="route-title" id="delivery-title" tabindex="-1">Выпуск, который можно откатить</h2>
         <p class="route-summary">Соберите проверяемый артефакт, доставьте его в кластер и найдите ревизию, к которой можно вернуться.</p>
-        <ul class="volume-links" aria-label="Тома и курсы направления"><li><a href="../git/index.html">Git</a></li><li><a href="../jenkins/index.html">Jenkins</a></li><li><a href="../gitlab/index.html">GitLab</a></li><li><a href="../sonarqube/index.html">SonarQube</a></li><li><a href="../nexus/index.html">Nexus Repository</a></li><li><a href="../artifactory/index.html">JFrog Artifactory</a></li><li><a href="../docker/index.html">Docker</a></li><li><a href="../kubernetes/index.html">Kubernetes</a></li><li><a href="../helm/index.html">Helm</a></li><li><a href="../argocd/index.html">Argo CD</a></li><li><a href="../practicum/index.html">Практикум</a></li></ul>
+        <ul class="volume-links" aria-label="Тома и курсы направления"><li><a href="../git/index.html">Git</a></li><li><a href="../jenkins/index.html">Jenkins</a></li><li><a href="../gitlab/index.html">GitLab</a></li><li><a href="../sonarqube/index.html">SonarQube</a></li><li><a href="../nexus/index.html">Nexus Repository</a></li><li><a href="../artifactory/index.html">JFrog Artifactory</a></li><li><a href="../docker/index.html">Docker</a></li><li><a href="../kubernetes/index.html">Kubernetes</a></li><li><a href="../helm/index.html">Helm</a></li><li><a href="../argocd/index.html">Argo CD</a></li><li><a href="../practicum/index.html">Практикум</a></li><li><a href="../networks/index.html">Сети</a></li></ul>
       </header>
       <div class="route-info" hidden><output aria-live="polite"></output><a data-next-link hidden></a></div>
       <ol class="stages">
@@ -377,7 +348,41 @@
           <label hidden><input type="checkbox" aria-label="Пройдено · Провести выпуск и вернуть прошлую версию">Пройдено</label>
         </div></li>
       </ol>
-      <div class="related"><h3>Связанные направления</h3><ul><li><a href="#go">Go и современная микросервисная архитектура</a></li><li><a href="#documents">Документы как искусство</a></li><li><a href="#practicum">Дежурство по сервису</a></li></ul></div>
+      <section class="route-extension" aria-labelledby="release-guide-title">
+        <h3 id="release-guide-title" tabindex="-1">Инструкция по проверке выпуска</h3>
+        <p class="route-summary">Опишите проверку так, чтобы её мог повторить другой человек. Для первых двух шагов достаточно схемы из практикума.</p>
+        <ol class="stages">
+          <li class="stage" id="documents-P14-manual-release-section-1" tabindex="-1"><div>
+            <h3>Зафиксируйте исходные условия</h3>
+            <p class="goal">Читатель знает, какой выпуск он проверяет, где проходит проверка и когда надо остановиться.</p>
+            <ul aria-label="Чтение"><li><a href="../practicum/index.html#P14-manual-release-section-1">Практикум · заявка и исходные условия</a></li><li><a href="../practicum/index.html#pc-release-promotion">Условная схема допуска</a></li></ul>
+            <p class="exercise"><strong>Практика.</strong> По условной схеме выпуска запишите, какую версию проверяет читатель, какие данные ему нужны и при каком результате следует вернуть прежнюю версию. Для проверки на собственном стенде отдельно перечислите его адреса, права и состояние до запуска.</p>
+            <label hidden><input type="checkbox" aria-label="Пройдено · Зафиксируйте исходные условия">Пройдено</label>
+          </div></li>
+          <li class="stage" id="documents-pc-release-promotion" tabindex="-1"><div>
+            <h3>Покажите два исхода проверки</h3>
+            <p class="goal">По инструкции можно отличить ответ проверки доступности от корректного результата операции.</p>
+            <ul aria-label="Чтение"><li><a href="../practicum/index.html#pc-release-promotion">Условная схема допуска</a></li><li><a href="../practicum/index.html#P14-manual-release-section-3">Как подойти к работе</a></li><li><a href="../practicum/index.html#P14-manual-release-section-4">Что включить в отчёт</a></li></ul>
+            <p class="exercise"><strong>Практика.</strong> Разберите по схеме два случая. В первом операция проходит, во втором проверка доступности проходит, а операция возвращает неверный результат. Для каждого запишите ожидаемое наблюдение и решение о переключении. На подготовленном стенде добавьте фактический вывод команд.</p>
+            <label hidden><input type="checkbox" aria-label="Пройдено · Покажите два исхода проверки">Пройдено</label>
+          </div></li>
+          <li class="stage" id="documents-tlsdeep-diagnostics" tabindex="-1"><div>
+            <h3>Объясните, где произошёл отказ</h3>
+            <p class="goal">Схема показывает, какая часть запроса уже сработала и что именно осталось проверить.</p>
+            <ul aria-label="Чтение"><li><a href="../networks/index.html#tlsdeep-diagnostics">Сети · как последовательно объяснить отказ HTTPS</a></li></ul>
+            <p class="exercise"><strong>Практика.</strong> В предыдущем опыте кандидат проверялся напрямую, а прокси продолжал вести трафик на Blue. Теперь нарисуйте отдельный запрос к сервису через прокси по HTTPS поверх TCP. Отметьте, чем проверить DNS, TCP и TLS между клиентом и прокси и какие наблюдения подтверждают обращение прокси к приложению.</p>
+            <label hidden><input type="checkbox" aria-label="Пройдено · Объясните, где произошёл отказ">Пройдено</label>
+          </div></li>
+          <li class="stage" id="documents-06-diffs-section-1" tabindex="-1"><div>
+            <h3>Отдайте инструкцию на проверку</h3>
+            <p class="goal">Ревьюер видит, что изменилось, и может повторить проверку без устных подсказок.</p>
+            <ul aria-label="Чтение"><li><a href="../git/index.html#06-diffs-section-1">Git · сначала назвать два состояния</a></li><li><a href="../git/index.html#06-diffs-section-6">Git · проверить применимость и смысл</a></li></ul>
+            <p class="exercise"><strong>Практика.</strong> Сохраните инструкцию в Git и передайте ссылку на коммит. Попросите другого читателя пройти оба случая по схеме или на подготовленном стенде. По его отчёту уточните первый непонятный шаг и покажите правку в diff.</p>
+            <label hidden><input type="checkbox" aria-label="Пройдено · Отдайте инструкцию на проверку">Пройдено</label>
+          </div></li>
+        </ol>
+      </section>
+      <div class="related"><h3>Связанные направления</h3><ul><li><a href="#go">Go и современная микросервисная архитектура</a></li><li><a href="#practicum">Дежурство по сервису</a></li></ul></div>
     </section>
     <section class="route" id="practicum" aria-labelledby="practicum-title" data-direction data-route>
       <header class="route-header">
@@ -452,19 +457,7 @@
           <label hidden><input type="checkbox" aria-label="Пройдено · Провести выпуск и вернуть прошлую версию">Пройдено</label>
         </div></li>
       </ol>
-      <div class="related"><h3>Связанные направления</h3><ul><li><a href="#delivery">Выпуск, который можно откатить</a></li><li><a href="#data">Данные, которые переживают сбои</a></li><li><a href="#documents">Документы как искусство</a></li></ul></div>
-    </section>
-    <section class="route" id="one-c" aria-labelledby="one-c-title" data-direction>
-      <header class="route-header">
-        <a class="back" href="#routes">← Все направления</a>
-        <h2 class="route-title" id="one-c-title" tabindex="-1">1С и складской учёт</h2>
-        <p class="route-summary">План практики по складскому учёту. Учебная база и уроки в подготовке.</p>
-      </header>
-      <ol>
-        <li>Открыть учебную базу и завести номенклатуру и склад.</li>
-        <li>Провести поступление и найти движения документа по этим позициям.</li>
-        <li>Сопоставить движения с отчётом по остаткам на ту же дату и по тому же складу.</li>
-      </ol>
+      <div class="related"><h3>Связанные направления</h3><ul><li><a href="#delivery">Выпуск, который можно откатить</a></li><li><a href="#data">Данные, которые переживают сбои</a></li><li><a href="#release-guide-title">Инструкция по проверке выпуска</a></li></ul></div>
     </section>
     <p class="page-end"><a href="../index.html#library-shelves">Открыть каталог томов</a></p>
   </main>

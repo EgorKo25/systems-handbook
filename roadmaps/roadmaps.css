@@ -7,6 +7,9 @@
   --line: #c4cfca;
   --accent: #096459;
   --soft: #e8f2ec;
+  --sketch-paper: #e9efeb;
+  --sketch-filter: grayscale(1) brightness(1.10) contrast(.96);
+  --sketch-blend: multiply;
   font: 16px / 1.55 system-ui, sans-serif;
 }
 
@@ -19,6 +22,9 @@
     --line: #45595f;
     --accent: #90decb;
     --soft: #243d3b;
+    --sketch-paper: #22343b;
+    --sketch-filter: grayscale(1) invert(1) brightness(.82) contrast(1.35);
+    --sketch-blend: screen;
   }
 }
 
@@ -30,6 +36,9 @@
   --line: #45595f;
   --accent: #90decb;
   --soft: #243d3b;
+  --sketch-paper: #22343b;
+  --sketch-filter: grayscale(1) invert(1) brightness(.82) contrast(1.35);
+  --sketch-blend: screen;
 }
 
 :root[data-theme="light"] { color-scheme: light; }
@@ -83,22 +92,30 @@ h1, h2, h3 { line-height: 1.18; letter-spacing: -.025em; }
   transform: translateY(-2px);
 }
 .tile-art {
+  position: relative;
+  isolation: isolate;
   display: block;
   aspect-ratio: 3 / 2;
   flex: none;
-  background: #e9dbc7 url("route-sketches.webp") no-repeat;
-  background-size: 300% 300%;
+  background-color: var(--sketch-paper);
   border-bottom: 1px solid var(--line);
 }
-.tile-frontend .tile-art { background-position: 0 0; }
-.tile-documents .tile-art { background-position: 50% 0; }
-.tile-go .tile-art { background-position: 100% 0; }
-.tile-systems .tile-art { background-position: 0 50%; }
-.tile-rust .tile-art { background-position: 50% 50%; }
-.tile-data .tile-art { background-position: 100% 50%; }
-.tile-delivery .tile-art { background-position: 0 100%; }
-.tile-practicum .tile-art { background-position: 50% 100%; }
-.tile-one-c .tile-art { background-position: 100% 100%; }
+.tile-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("route-sketches.webp") no-repeat var(--sketch-position) / 300% 300%;
+  filter: var(--sketch-filter);
+  mix-blend-mode: var(--sketch-blend);
+}
+.tile-frontend { --sketch-position: 0 0; }
+.tile-documents { --sketch-position: 100% 100%; }
+.tile-go { --sketch-position: 100% 0; }
+.tile-systems { --sketch-position: 0 50%; }
+.tile-rust { --sketch-position: 50% 50%; }
+.tile-data { --sketch-position: 100% 50%; }
+.tile-delivery { --sketch-position: 0 100%; }
+.tile-practicum { --sketch-position: 50% 100%; }
 .tile-copy { display: grid; align-content: start; gap: .55rem; padding: 1rem 2.7rem 1.2rem 1rem; position: relative; }
 .tile-copy::after { content: "↗" / ""; position: absolute; inset: .95rem .95rem auto auto; color: var(--accent); }
 .tile h2 { font-size: clamp(1.25rem, 2vw, 1.6rem); }
@@ -119,6 +136,8 @@ h1, h2, h3 { line-height: 1.18; letter-spacing: -.025em; }
 .route-info output { font-weight: 650; }
 .route-info a { font-size: .94rem; }
 .back { display: inline-block; margin-block-start: .65rem; font-size: .94rem; }
+.planned-steps { display: grid; gap: .55rem; margin-block: 1rem; padding-inline-start: 1.6rem; }
+.route-extension { margin-block-start: 1.5rem; }
 .stages { margin: 1rem 0 0; padding: 0; list-style: none; counter-reset: stage; }
 .stage {
   display: grid;
