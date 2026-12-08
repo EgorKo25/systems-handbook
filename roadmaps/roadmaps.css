@@ -72,6 +72,7 @@ h1, h2, h3 { line-height: 1.18; letter-spacing: -.025em; }
 }
 
 .tile {
+  position: relative;
   display: flex;
   height: 100%;
   flex-direction: column;
@@ -91,28 +92,48 @@ h1, h2, h3 { line-height: 1.18; letter-spacing: -.025em; }
 .tile-art {
   position: relative;
   display: block;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 1.56;
   flex: none;
 }
 .tile-art::before {
   content: "";
   position: absolute;
-  inset: .5rem 5% auto;
+  inset: calc(.5rem + var(--sketch-drop, 0%)) 5% auto;
   aspect-ratio: 3 / 2;
   background: url("route-sketches.webp") no-repeat var(--sketch-position) / 300% 300%;
 }
 .tile-frontend { --sketch-position: 0 0; }
-.tile-documents { --sketch-position: 100% 100%; }
+.tile-documents { --sketch-position: 100% 100%; --sketch-drop: 11%; }
 .tile-go { --sketch-position: 100% 0; }
 .tile-systems { --sketch-position: 0 50%; }
-.tile-rust { --sketch-position: 50% 50%; }
-.tile-data { --sketch-position: 100% 50%; }
-.tile-delivery { --sketch-position: 0 100%; }
-.tile-practicum { --sketch-position: 50% 100%; }
+.tile-rust { --sketch-position: 50% 50%; --sketch-drop: 6%; }
+.tile-data { --sketch-position: 100% 50%; --sketch-drop: 6%; }
+.tile-delivery { --sketch-position: 0 100%; --sketch-drop: 7%; }
+.tile-practicum { --sketch-position: 50% 100%; --sketch-drop: 10%; }
 .tile-copy { display: grid; align-content: start; gap: .55rem; padding: 0 1.15rem 1.25rem; }
 .tile h2 { font-size: clamp(1.25rem, 2vw, 1.6rem); }
 .tile p { color: var(--muted); line-height: 1.43; }
-.tile small { color: var(--accent); font-weight: 650; margin-top: .13rem; }
+.tile-status {
+  position: absolute;
+  inset: .75rem .85rem auto auto;
+  padding: .23rem .55rem;
+  border: 1px solid var(--line);
+  border-radius: .28rem;
+  background: var(--soft);
+  color: var(--accent);
+  font-size: .75rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.tile-status::before {
+  content: "";
+  position: absolute;
+  inset: auto .62rem 100% auto;
+  width: .43rem;
+  height: .8rem;
+  background: currentColor;
+  opacity: .6;
+}
 .route {
   margin-block-start: 2rem;
   padding-block-start: .4rem;
