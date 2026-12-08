@@ -9,6 +9,8 @@
   --soft: #e8f2ec;
   --tile-surface: #f8faf9;
   --sketch-filter: grayscale(1) brightness(1.16) contrast(1.03);
+  --sketch-inset: .4rem 5% auto;
+  --sketch-mask: linear-gradient(#000 75%, transparent 100%);
   --sketch-blend: multiply;
   font: 16px / 1.55 system-ui, sans-serif;
 }
@@ -23,8 +25,11 @@
     --accent: #90decb;
     --soft: #243d3b;
     --tile-surface: #1c2a31;
-    --sketch-filter: grayscale(1) invert(1) brightness(.74) contrast(1.38);
-    --sketch-blend: screen;
+    --sketch-inset: .75rem .75rem auto;
+    --sketch-mask: none;
+    --sketch-surface: #c9d2d3;
+    --sketch-filter: grayscale(1) brightness(1.04);
+    --sketch-blend: normal;
   }
 }
 
@@ -37,8 +42,11 @@
   --accent: #90decb;
   --soft: #243d3b;
   --tile-surface: #1c2a31;
-  --sketch-filter: grayscale(1) invert(1) brightness(.74) contrast(1.38);
-  --sketch-blend: screen;
+  --sketch-inset: .75rem .75rem auto;
+  --sketch-mask: none;
+  --sketch-surface: #c9d2d3;
+  --sketch-filter: grayscale(1) brightness(1.04);
+  --sketch-blend: normal;
 }
 
 :root[data-theme="light"] { color-scheme: light; }
@@ -101,12 +109,14 @@ h1, h2, h3 { line-height: 1.18; letter-spacing: -.025em; }
 .tile-art::before {
   content: "";
   position: absolute;
-  inset: .4rem 5% auto;
+  inset: var(--sketch-inset);
   aspect-ratio: 3 / 2;
-  background: url("route-sketches.webp") no-repeat var(--sketch-position) / 300% 300%;
-  filter: var(--sketch-filter);
+  border-radius: .35rem;
+  background: var(--sketch-surface, transparent) url("route-sketches.webp") no-repeat var(--sketch-position) / 300% 300%;
+  background-blend-mode: multiply;
   mix-blend-mode: var(--sketch-blend);
-  mask-image: linear-gradient(#000 75%, transparent 100%);
+  filter: var(--sketch-filter);
+  mask-image: var(--sketch-mask);
 }
 .tile-frontend { --sketch-position: 0 0; }
 .tile-documents { --sketch-position: 100% 100%; }
@@ -116,8 +126,7 @@ h1, h2, h3 { line-height: 1.18; letter-spacing: -.025em; }
 .tile-data { --sketch-position: 100% 50%; }
 .tile-delivery { --sketch-position: 0 100%; }
 .tile-practicum { --sketch-position: 50% 100%; }
-.tile-copy { display: grid; align-content: start; gap: .55rem; padding: .35rem 2.7rem 1.2rem 1rem; position: relative; }
-.tile-copy::after { content: "↗" / ""; position: absolute; inset: .3rem .95rem auto auto; color: var(--accent); }
+.tile-copy { display: grid; align-content: start; gap: .55rem; padding: .55rem 1rem 1.2rem; }
 .tile h2 { font-size: clamp(1.25rem, 2vw, 1.6rem); }
 .tile p { color: var(--muted); line-height: 1.43; }
 .tile small { color: var(--accent); font-weight: 650; }
