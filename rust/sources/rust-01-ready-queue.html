@@ -74,7 +74,7 @@ mod fixed_tests {
     #[test] fn mixed() { assert_eq!(count_ready(&quot;ready:A-17\nwait:B-04\nready:C-22\n&quot;), 2); }
     #[test] fn waiting() { assert_eq!(count_ready(&quot;wait:B-04\n&quot;), 0); }
     #[test] fn empty_and_blank_lines() { assert_eq!(count_ready(&quot;&quot;), 0); assert_eq!(count_ready(&quot;\n\n&quot;), 0); }
-    #[test] fn exact_prefix() { assert_eq!(count_ready(&quot;ready:X\nreadyish:Y\n wait:Z\n&quot;), 1); }
+    #[test] fn exact_prefix() { assert_eq!(count_ready(&quot;ready:X\nreadyish:Y\n wait:Z\n&quot;), 1); assert_eq!(count_ready(&quot; ready:X\n&quot;), 0); assert_eq!(count_ready(&quot;prefix ready:X\n&quot;), 0); }
 }
 </code></pre></template>
 </div>
