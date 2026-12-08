@@ -107,6 +107,7 @@ TEXT ·Ret(SB), NOSPLIT, $0-0
 </code></pre>
 <p class="lab-contract">Обычный пользователь, подготовленный личный стенд из главы 48; cwd <code>$LABROOT/projects/ch58-asm</code>, входы приведены выше и поставлены в fixtures. Ожидается код 0 у каждой команды. При ненулевом коде остановитесь, сохраните stderr и исправьте указанный вход; прежний бинарник не считается результатом новой сборки.</p>
 <pre><code>cd "$LABROOT/projects/ch58-asm" || exit 1
+mkdir -p out || exit 1
 go tool asm -I "$(go env GOROOT)/pkg/include" -p example.org/flaglab -S -o out/ret.o ret.s || exit 1
 go tool asm -gensymabis -I "$(go env GOROOT)/pkg/include" -p example.org/flaglab -o out/symabis ret.s || exit 1
 </code></pre>
