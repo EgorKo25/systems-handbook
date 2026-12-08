@@ -51,13 +51,13 @@
           <h3>Разряды и инструкции</h3>
           <p class="goal">Связать двоичные операции с тем, как процессор меняет регистры и память.</p>
           <ul aria-label="Чтение"><li><a href="../computer-architecture/index.html#ca-02-signals-gates">Логические элементы и сумматор</a></li><li><a href="../computer-architecture/index.html#ca-08-instruction-cycle">Выборка, декодирование и исполнение</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> Рассчитайте младший байт 42 + 1 и отметьте, на каком разряде возникает перенос в примере 43 + 1.</p>
+          <p class="exercise"><strong>Практика.</strong> Отметьте, между какими разрядами проходит перенос при сложении 43 + 1. Сверьте результат в двоичной записи.</p>
           <label hidden><input type="checkbox" aria-label="Пройдено · Разряды и инструкции">Пройдено</label>
         </div></li>
         <li class="stage" id="systems-lesson-cpu"><div>
           <h3>Первая программа и своя команда</h3>
           <p class="goal">Различить вычисление в регистре и запись в память. Увидеть, как таблица команд задаёт смысл машинного кода.</p>
-          <ul aria-label="Чтение"><li><a href="../computer-architecture/labs/cpu-studio/assembly-course.html#lesson-cpu">Ассемблер · первая программа</a></li><li><a href="../computer-architecture/labs/cpu-studio/index.html">CPU Studio · конструктор процессора</a></li></ul>
+          <ul aria-label="Чтение"><li><a href="../computer-architecture/labs/cpu-studio/assembly-course.html#lesson-cpu">Ассемблер · первая программа</a></li><li><a href="../computer-architecture/labs/cpu-studio/index.html">CPU Studio · конструктор процессора</a></li><li><a href="../computer-architecture/labs/cpu-studio/assembly-course.html#instruction">Добавить команду и проверить её действие</a></li></ul>
           <p class="exercise"><strong>Практика.</strong> В программе 42 → 43 пройдите три шага до 43 в R0 и четвёртый до записи по 0x80. В конструкторе добавьте команду и проверьте по шагам её действие.</p>
           <label hidden><input type="checkbox" aria-label="Пройдено · Первая программа и своя команда">Пройдено</label>
         </div></li>
@@ -200,7 +200,7 @@
           <h3>Имя, соединение и защита</h3>
           <p class="goal">Разложить обращение к сайту на разрешение имени, установление соединения и защищённый обмен.</p>
           <ul aria-label="Чтение"><li><a href="../networks/index.html#05-transport">Надёжная передача</a></li><li><a href="../networks/index.html#14-dns">DNS</a></li><li><a href="../networks/index.html#15-tls">TLS</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> Запишите, какой результат требует следующий шаг: ответ DNS, установленное соединение или проверенный защищённый канал.</p>
+          <p class="exercise"><strong>Практика.</strong> Для первого обращения к HTTPS-сайту запишите, что нужно получить перед установлением соединения, началом обмена по TLS и отправкой HTTP-запроса.</p>
           <label hidden><input type="checkbox" aria-label="Пройдено · Имя, соединение и защита">Пройдено</label>
         </div></li>
         <li class="stage" id="networks-09-diagnostics"><div>
@@ -215,8 +215,8 @@
     </section>
     <section class="route" id="delivery" aria-labelledby="delivery-title" data-route>
       <h2 id="delivery-title">Собрать и выпустить программу</h2>
-      <p class="route-summary">Проведите изменение от коммита до проверенного артефакта, который можно установить по контрольной сумме.</p>
-      <p class="route-summary">Для подготовки пригодятся маршруты <a href="#go">Go</a>.</p>
+      <p class="route-summary">Пройдите от изменения в Git до артефакта, целостность которого можно проверить перед установкой.</p>
+      <p class="route-summary">Полезная подготовка · <a href="#go">Go</a>.</p>
       <ul class="volume-links" aria-label="Полные тома и курсы маршрута"><li><a href="../git/index.html">Git</a></li><li><a href="../jenkins/index.html">Jenkins</a></li><li><a href="../gitlab/index.html">GitLab</a></li><li><a href="../sonarqube/index.html">SonarQube</a></li><li><a href="../nexus/index.html">Nexus Repository</a></li><li><a href="../artifactory/index.html">JFrog Artifactory</a></li></ul>
       <div class="route-info" hidden><output aria-live="polite"></output><a data-next-link hidden></a></div>
       <ol class="stages">
@@ -274,7 +274,7 @@
         </div></li>
         <li class="stage" id="containers-11-helm-first-release"><div>
           <h3>Описать установку чартом Helm</h3>
-          <p class="goal">Проследите, как значения чарта превращаются в поля ресурсов, а изменение параметра создаёт ревизию релиза.</p>
+          <p class="goal">Связать значения чарта с готовыми манифестами. При обновлении релиза найти новую ревизию в истории Helm.</p>
           <ul aria-label="Чтение"><li><a href="../helm/index.html#11-helm-first-release">Helm · первый релиз</a></li><li><a href="../helm/index.html#12-helm-upgrade">Helm · обновление ревизии</a></li></ul>
           <p class="exercise"><strong>Практика.</strong> В учебном чарте измените один параметр, сравните сгенерированный манифест до и после. После обновления найдите обе ревизии в истории релиза.</p>
           <label hidden><input type="checkbox" aria-label="Пройдено · Описать установку чартом Helm">Пройдено</label>
@@ -305,7 +305,7 @@
         </div></li>
         <li class="stage" id="infrastructure-an-02-config-inventory"><div>
           <h3>Проверить настройку узла в Ansible</h3>
-          <p class="goal">Определите, какой inventory используется и какие изменения поддерживающая проверку задача предсказывает.</p>
+          <p class="goal">Выбрать учебный узел из инвентаря и выяснить, какое изменение задача предсказывает в режиме проверки.</p>
           <ul aria-label="Чтение"><li><a href="../ansible/index.html#an-02-config-inventory">Ansible · конфигурация и inventory</a></li><li><a href="../ansible/index.html#an-14-check-diff">Ansible · режимы check и diff</a></li></ul>
           <p class="exercise"><strong>Практика.</strong> В локальном стенде измените вход шаблона. Сопоставьте разницу, предсказанную для файла в режиме --check --diff, с результатом применения.</p>
           <label hidden><input type="checkbox" aria-label="Пройдено · Проверить настройку узла в Ansible">Пройдено</label>
@@ -337,7 +337,7 @@
           <h3>Запрос и видимость строк</h3>
           <p class="goal">Связать условие SQL-запроса с возвращаемыми строками и увидеть, как уровень изоляции влияет на повторное чтение.</p>
           <ul aria-label="Чтение"><li><a href="../postgres/index.html#03-sql">Построение SQL-запроса</a></li><li><a href="../postgres/index.html#13-isolation">Уровни изоляции на двух сеансах</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> Повторите опыт с двумя сеансами. Запишите, что вернуло повторное чтение при каждом уровне изоляции и в какой момент другая транзакция зафиксировала изменение.</p>
+          <p class="exercise"><strong>Практика.</strong> Повторите опыт с двумя сеансами. Запишите результат повторного чтения в READ COMMITTED и REPEATABLE READ и отметьте, когда вторая транзакция зафиксировала изменение.</p>
           <label hidden><input type="checkbox" aria-label="Пройдено · Запрос и видимость строк">Пройдено</label>
         </div></li>
         <li class="stage" id="data-mongodb-model"><div>
@@ -367,15 +367,15 @@
     <section class="route" id="storage" aria-labelledby="storage-title" data-route>
       <h2 id="storage-title">Объектное и распределённое хранение</h2>
       <p class="route-summary">Проследите, где хранятся байты и версии, и научитесь принимать резерв по результату чтения восстановленных данных.</p>
-      <p class="route-summary">Для подготовки пригодятся маршруты <a href="#networks">Сети</a>.</p>
+      <p class="route-summary">Полезная подготовка · <a href="#networks">Сети</a>.</p>
       <ul class="volume-links" aria-label="Полные тома и курсы маршрута"><li><a href="../s3/index.html">S3 и объектное хранение</a></li><li><a href="../minio/index.html">MinIO</a></li><li><a href="../ceph/index.html">Ceph</a></li></ul>
       <div class="route-info" hidden><output aria-live="polite"></output><a data-next-link hidden></a></div>
       <ol class="stages">
         <li class="stage" id="storage-s3-05-checksums"><div>
           <h3>Байты и версии объекта S3</h3>
           <p class="goal">Различать текущий объект, сохранённую версию и маркер удаления. Сверять полученные байты с исходными.</p>
-          <ul aria-label="Чтение"><li><a href="../s3/index.html#s3-05-checksums">Длина, checksum и ETag</a></li><li><a href="../s3/index.html#s3-09-version-history">Версии и маркеры удаления</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> Запишите две версии объекта в учебном bucket с включённым версионированием. Удалите текущий объект, прочитайте раннюю версию по её идентификатору и сверьте контрольную сумму.</p>
+          <ul aria-label="Чтение"><li><a href="../s3/index.html#s3-05-checksums">Длина, checksum и ETag</a></li><li><a href="../s3/index.html#s3-07-delete">Удаление объекта по ключу</a></li><li><a href="../s3/index.html#s3-09-version-history">Версии и маркеры удаления</a></li></ul>
+          <p class="exercise"><strong>Практика.</strong> По примеру с включённым версионированием выпишите историю после двух PUT и DELETE по ключу без указания версии. Укажите, что вернёт обычный GET и какой идентификатор нужен для чтения ранней версии.</p>
           <label hidden><input type="checkbox" aria-label="Пройдено · Байты и версии объекта S3">Пройдено</label>
         </div></li>
         <li class="stage" id="storage-minio-04-first-object"><div>
