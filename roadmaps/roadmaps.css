@@ -8,10 +8,7 @@
   --accent: #096459;
   --soft: #e8f2ec;
   --tile-surface: #f8faf9;
-  --sketch-filter: grayscale(1) brightness(1.16) contrast(1.03);
-  --sketch-inset: .4rem 5% auto;
-  --sketch-mask: linear-gradient(#000 75%, transparent 100%);
-  --sketch-blend: multiply;
+  --tile-glow: #e5eeea;
   font: 16px / 1.55 system-ui, sans-serif;
 }
 
@@ -25,11 +22,7 @@
     --accent: #90decb;
     --soft: #243d3b;
     --tile-surface: #1c2a31;
-    --sketch-inset: .75rem .75rem auto;
-    --sketch-mask: none;
-    --sketch-surface: #c9d2d3;
-    --sketch-filter: grayscale(1) brightness(1.04);
-    --sketch-blend: normal;
+    --tile-glow: #2a4248;
   }
 }
 
@@ -42,11 +35,7 @@
   --accent: #90decb;
   --soft: #243d3b;
   --tile-surface: #1c2a31;
-  --sketch-inset: .75rem .75rem auto;
-  --sketch-mask: none;
-  --sketch-surface: #c9d2d3;
-  --sketch-filter: grayscale(1) brightness(1.04);
-  --sketch-blend: normal;
+  --tile-glow: #2a4248;
 }
 
 :root[data-theme="light"] { color-scheme: light; }
@@ -87,10 +76,9 @@ h1, h2, h3 { line-height: 1.18; letter-spacing: -.025em; }
   height: 100%;
   flex-direction: column;
   overflow: hidden;
-  isolation: isolate;
   border: 1px solid var(--line);
-  border-radius: .8rem;
-  background: var(--tile-surface);
+  border-radius: 1rem;
+  background: radial-gradient(ellipse at 50% 27%, var(--tile-glow), transparent 70%), var(--tile-surface);
   color: var(--ink);
   text-decoration: none;
   transition: box-shadow .22s ease, border-color .22s ease, transform .22s ease;
@@ -109,14 +97,9 @@ h1, h2, h3 { line-height: 1.18; letter-spacing: -.025em; }
 .tile-art::before {
   content: "";
   position: absolute;
-  inset: var(--sketch-inset);
+  inset: .5rem 5% auto;
   aspect-ratio: 3 / 2;
-  border-radius: .35rem;
-  background: var(--sketch-surface, transparent) url("route-sketches.webp") no-repeat var(--sketch-position) / 300% 300%;
-  background-blend-mode: multiply;
-  mix-blend-mode: var(--sketch-blend);
-  filter: var(--sketch-filter);
-  mask-image: var(--sketch-mask);
+  background: url("route-sketches.webp") no-repeat var(--sketch-position) / 300% 300%;
 }
 .tile-frontend { --sketch-position: 0 0; }
 .tile-documents { --sketch-position: 100% 100%; }
@@ -126,10 +109,10 @@ h1, h2, h3 { line-height: 1.18; letter-spacing: -.025em; }
 .tile-data { --sketch-position: 100% 50%; }
 .tile-delivery { --sketch-position: 0 100%; }
 .tile-practicum { --sketch-position: 50% 100%; }
-.tile-copy { display: grid; align-content: start; gap: .55rem; padding: .55rem 1rem 1.2rem; }
+.tile-copy { display: grid; align-content: start; gap: .55rem; padding: 0 1.15rem 1.25rem; }
 .tile h2 { font-size: clamp(1.25rem, 2vw, 1.6rem); }
 .tile p { color: var(--muted); line-height: 1.43; }
-.tile small { color: var(--accent); font-weight: 650; }
+.tile small { color: var(--accent); font-weight: 650; margin-top: .13rem; }
 .route {
   margin-block-start: 2rem;
   padding-block-start: .4rem;
