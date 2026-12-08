@@ -109,7 +109,7 @@
           <h3>Проверка входных данных</h3>
           <p class="goal">Отличать корректную запись от опечатки в поле JSON и неполного чтения потока.</p>
           <ul aria-label="Чтение"><li><a href="../go/index.html#63-go-check-json">Как проверить входной JSON</a></li><li><a href="../go/index.html#64-go-read-full-record">Как дочитать запись из потока</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> В упражнениях проверьте, что опечатка nmae отклоняется, полный поток даёт ABCD и WXYZ, а обрезанная запись возвращает ошибку.</p>
+          <p class="exercise"><strong>Практика.</strong> Сравните режимы проверки JSON. Опечатка nmae проходит в обычном режиме и отклоняется в строгом. Затем проверьте, что полный поток даёт ABCD и WXYZ, а обрезанная запись возвращает ошибку.</p>
           <label hidden><input type="checkbox" aria-label="Пройдено · Проверка входных данных">Пройдено</label>
         </div></li>
         <li class="stage" id="go-49-go-ssa"><div>
@@ -200,7 +200,7 @@
           <h3>Имя, соединение и защита</h3>
           <p class="goal">Разложить обращение к сайту на разрешение имени, установление соединения и защищённый обмен.</p>
           <ul aria-label="Чтение"><li><a href="../networks/index.html#05-transport">Надёжная передача</a></li><li><a href="../networks/index.html#14-dns">DNS</a></li><li><a href="../networks/index.html#15-tls">TLS</a></li></ul>
-          <p class="exercise"><strong>Практика.</strong> Для первого обращения к HTTPS-сайту запишите, что нужно получить перед установлением соединения, началом обмена по TLS и отправкой HTTP-запроса.</p>
+          <p class="exercise"><strong>Практика.</strong> Рассмотрите первое обращение к HTTPS-сайту по TCP, когда адрес ещё не известен. Запишите, что нужно получить перед установлением соединения, началом обмена по TLS и отправкой HTTP-запроса.</p>
           <label hidden><input type="checkbox" aria-label="Пройдено · Имя, соединение и защита">Пройдено</label>
         </div></li>
         <li class="stage" id="networks-09-diagnostics"><div>
@@ -388,7 +388,7 @@
         <li class="stage" id="storage-ceph-01-model"><div>
           <h3>Размещение байтов в Ceph</h3>
           <p class="goal">Связать объект RADOS с группой размещения и понять, какие компоненты удерживают его копии.</p>
-          <ul aria-label="Чтение"><li><a href="../ceph/index.html#ceph-01-model">Кто хранит байты и согласует карту</a></li><li><a href="../ceph/index.html#ceph-09-rados-lab">Малый практикум RADOS</a></li></ul>
+          <ul aria-label="Чтение"><li><a href="../ceph/index.html#ceph-01-model">Кто хранит байты и согласует карту</a></li><li><a href="../ceph/index.html#ceph-09-rados-lab">Малый практикум RADOS</a></li><li><a href="../ceph/index.html#ceph-21-observation-section-2">Как найти группу размещения объекта</a></li></ul>
           <p class="exercise"><strong>Практика.</strong> На учебном кластере запишите объект и определите его группу размещения. Прочитайте объект и сравните его с исходным файлом побайтно.</p>
           <label hidden><input type="checkbox" aria-label="Пройдено · Размещение байтов в Ceph">Пройдено</label>
         </div></li>
