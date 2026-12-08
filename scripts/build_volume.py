@@ -147,6 +147,17 @@ def reader_commands(page):
     return page
 
 
+def chapter_plain_text(body):
+    # The reader must keep the pinned tests in HTML, while its plain projection
+    # excludes that inert template from reading time and the book transcript.
+    inert = re.sub(
+        r'(<(?:div|section) data-playground="(?:go|rust)"[^>]*>\s*'
+        r'<pre><code>.*?</code></pre>\s*)<template>',
+        r'\1<template data-plain-skip="true">', body, flags=re.S,
+    )
+    return plain(inert)
+
+
 def build(slug):
     cfg = CONFIGS[slug]
     here = ROOT/slug
@@ -206,7 +217,7 @@ def build(slug):
                 local_toc.append((anchor, plain(match[2])))
                 return f'<h2 id="{anchor}">{match[2]}</h2>'
             body = re.sub(r'<h2(?: id="([^"]+)")?>(.*?)</h2>', heading, p['body'], flags=re.S)
-            words = len(re.findall(r'\S+', plain(body)))
+            words = len(re.findall(r'\S+', chapter_plain_text(body)))
             stats.append(dict(id=identifier,title=p['title'],words=words,part=section,number=number))
             index = order.index(identifier)
             prev = '#'+order[index-1] if index else '../index.html'
@@ -253,8 +264,14 @@ def build(slug):
         page = page.replace('</main>','<div hidden data-legacy-links>'+''.join(links)+'</div></main>',1)
         redirect = '<script>(()=>{const moved='+dump(targets)+';function follow(){let key;try{key=decodeURIComponent(location.hash.slice(1));}catch(e){return;}if(moved[key])location.replace(moved[key]);}addEventListener("hashchange",follow);follow();})();</script>'
         page = re.sub(r'(<body[^>]*>)', lambda m:m[1]+redirect, page, count=1)
+    if slug in {"go", "rust"} and any(' data-playground="' in article for article in articles):
+        assets = (
+            '<link rel="stylesheet" href="../playground-inline/playground.css">'
+            '<script defer src="../playground-inline/playground.js"></script>'
+        )
+        page = page.replace('</head>', assets + '</head>', 1)
     write_text(here/'index.html',normalize_reader_navigation(page))
-    write_text(here/'Текст-тома.txt',cfg['title']+'\n\n'+'\n\n'.join(plain(a.split('<footer')[0]) for a in articles))
+    write_text(here/'Текст-тома.txt',cfg['title']+'\n\n'+'\n\n'.join(chapter_plain_text(a.split('<footer')[0]) for a in articles))
     write_text(here/'book-stats.json',json.dumps(stats,ensure_ascii=False,indent=2)+'\n')
     write_text(here/'commands.json',json.dumps(commands,ensure_ascii=False,indent=2)+'\n')
     write_text(here/'Справочник-команд.txt','\n\n'.join(c['name']+'\n'+c['purpose']+'\n'+c['syntax']+'\n'+'\n'.join(f['flag']+' — '+f['action']+'\nКогда: '+f['when']+'\n'+f['example']+'\nРезультат: '+f['result'] for f in c['flags']) for c in commands))

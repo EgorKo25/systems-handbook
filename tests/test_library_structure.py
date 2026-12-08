@@ -15,7 +15,7 @@ PUBLICATION = dict(networks='I', linux='II', bash='III', postgres='IV', cache='V
 NEW_TECHNOLOGIES = {'docker', 'sonarqube', 'nexus', 'artifactory', 'terraform',
                     'ansible', 'flyway', 'mongodb', 's3', 'minio', 'ceph', 'vault',
                     'kubernetes', 'helm', 'argocd', 'prometheus', 'grafana',
-                    'computer-architecture', 'operating-systems'}
+                    'computer-architecture', 'operating-systems', 'rust'}
 
 
 class Page(HTMLParser):

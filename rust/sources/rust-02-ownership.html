@@ -1,0 +1,87 @@
+<header><h1>Кто владеет текстом очереди</h1><p>Передача String и заимствование &amp;str.</p></header>
+<p>В <a href="#rust-01-ready-queue">прошлой практике</a> функция считала готовые заявки из текста. Теперь <code>main</code> хранит ту же очередь в <code>String</code>: после подсчёта программа должна напечатать и число готовых заявок, и исходную очередь. Для полного локального маршрута нужны Rust и Cargo версии 1.85 или новее и рабочий каталог, как в первой главе. Опыт во встроенной ниже вставке можно запустить и проверить на странице при доступной официальной среде Rust Playground.</p>
+<h2>Сначала предскажите результат</h2>
+<p>Если вы работали локально и остались внутри <code>queue-count</code>, выйдите из него командой <code>cd ..</code>. Чтобы выполнить локальные команды после Playground, установите Rust и Cargo версии 1.85 или новее и откройте отдельный рабочий каталог. В этом каталоге создайте новый проект и перейдите в него:</p>
+<pre><code class="language-sh">cargo new --bin --vcs none --edition 2024 queue-ownership
+cd queue-ownership
+</code></pre>
+<p>Замените содержимое <code>src/main.rs</code> следующим кодом:</p>
+<pre><code class="language-rust">fn count_ready(queue: String) -&gt; usize {
+    let mut count = 0;
+    for line in queue.lines() {
+        if line.starts_with(&quot;ready:&quot;) {
+            count += 1;
+        }
+    }
+    count
+}
+
+fn main() {
+    let queue = String::from(&quot;ready:A-17\nwait:B-04\nready:C-22\n&quot;);
+    let count = count_ready(queue);
+    println!(&quot;ready={count}\n{queue}&quot;);
+}
+</code></pre>
+<p>До запуска решите: напечатает ли программа число и очередь? Затем выполните <code>cargo run --offline --quiet</code>.</p>
+<p>Проверьте предсказание запуском на странице. Затем измените тип параметра и вызов по примеру ниже. Проверка передаст функции заимствованный текст и прочитает исходную строку после вызова.</p>
+<div data-playground="rust" data-playground-tests="fixed_tests::borrows_and_preserves_owner fixed_tests::waiting_and_empty">
+<pre><code>fn count_ready(queue: String) -&gt; usize {
+    let mut count = 0;
+    for line in queue.lines() {
+        if line.starts_with(&quot;ready:&quot;) {
+            count += 1;
+        }
+    }
+    count
+}
+
+fn main() {
+    let queue = String::from(&quot;ready:A-17\nwait:B-04\nready:C-22\n&quot;);
+    let count = count_ready(queue);
+    println!(&quot;ready={count}\n{queue}&quot;);
+}
+</code></pre>
+<template><pre><code>#[cfg(test)]
+mod fixed_tests {
+    use super::count_ready;
+    #[test] fn borrows_and_preserves_owner() {
+        let owner = String::from(&quot;ready:A-17\nwait:B-04\nready:C-22\n&quot;);
+        let count = count_ready(&amp;owner);
+        assert_eq!(count, 2);
+        assert_eq!(owner, &quot;ready:A-17\nwait:B-04\nready:C-22\n&quot;);
+    }
+    #[test] fn waiting_and_empty() { assert_eq!(count_ready(&quot;wait:B-04\n&quot;), 0); assert_eq!(count_ready(&quot;&quot;), 0); }
+}
+</code></pre></template>
+</div>
+<p>Компилятор должен остановиться с ошибкой класса <strong>E0382</strong>: значение использовано после перемещения. Точная формулировка диагностики зависит от версии. Ошибка возникает при компиляции: программа не запустится и своего вывода не даст. <a href="https://doc.rust-lang.org/stable/error_codes/E0382.html">Описание E0382</a></p>
+<p><code>String::from</code> создаёт владеющую текстом строку. При вызове <code>count_ready(queue)</code> параметр имеет тип <code>String</code>, поэтому владение переходит из <code>main</code> в функцию. После этого прежнее имя <code>queue</code> в <code>main</code> уже нельзя использовать для печати. Если убрать последующую печать <code>queue</code>, программа сможет скомпилироваться и запуститься: владение строкой перейдёт в функцию, она вернёт только число, а при её завершении принадлежащая ей строка освободится. Поэтому сохранить владельца в <code>main</code> нужно для второго действия — вывода того же текста после подсчёта. <a href="https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html">Владение</a></p>
+<h2>Передайте срез по ссылке</h2>
+<p>Замените программу следующим вариантом:</p>
+<pre><code class="language-rust">fn count_ready(queue: &amp;str) -&gt; usize {
+    let mut count = 0;
+    for line in queue.lines() {
+        if line.starts_with(&quot;ready:&quot;) {
+            count += 1;
+        }
+    }
+    count
+}
+
+fn main() {
+    let queue = String::from(&quot;ready:A-17\nwait:B-04\nready:C-22\n&quot;);
+    let count = count_ready(&amp;queue);
+    println!(&quot;ready={count}\n{queue}&quot;);
+}
+</code></pre>
+<p>Вызов <code>&amp;queue</code> заимствует текст у <code>String</code>; функция получает <code>&amp;str</code> — ссылку на строковый срез. Здесь преобразование ссылки на <code>String</code> в <code>&amp;str</code> выполняется автоматически. <code>count_ready</code> читает строки, проверяет префикс <code>ready:</code> и возвращает число. Владение не переходит: после вызова <code>main</code> по-прежнему владеет <code>queue</code> и может её напечатать. Копировать текст через <code>clone</code> для этого не нужно. <a href="https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html">Ссылки и заимствование</a> · <a href="https://doc.rust-lang.org/book/ch04-03-slices.html#string-slices">Строковые срезы</a></p>
+<p>Снова выполните <code>cargo run --offline --quiet</code>. Ожидаемый вывод — число и три строки очереди; после последней строки будет ещё пустая строка, поскольку сама очередь заканчивается переводом строки, а <code>println!</code> добавляет ещё один:</p>
+<pre><code class="language-text">ready=2
+ready:A-17
+wait:B-04
+ready:C-22
+
+</code></pre>
+<h2>Проверьте себя</h2>
+<p>В исправленном варианте замените содержимое <code>String</code> на <code>&quot;wait:B-04\nwait:D-09\n&quot;</code>. Предскажите число и ответьте: кто владеет текстом после вызова и почему его можно вывести? Запустите программу и восстановите исходную очередь.</p>
+<p>Ожидается <code>ready=0</code>, затем обе строки. Владельцем остаётся <code>queue</code> в <code>main</code>: функция получила только ссылку на текст, а не сам <code>String</code>.</p>

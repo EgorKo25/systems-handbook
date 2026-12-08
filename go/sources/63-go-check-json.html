@@ -1,0 +1,180 @@
+<header><h1>63. Как проверить входной JSON</h1><p>Локальная конфигурация содержит имя. Как узнать, что читатель не пропустил опечатку в ключе и после объекта не осталось ещё одно значение?</p></header>
+<p>В примере <code>strings.Reader</code> подаёт строку на вход <code>json.Decoder</code>. Структура задаёт ожидаемое поле <code>name</code>. В новой структуре пропущенное поле <code>name</code> оставляет <code>Name == nil</code>. Явное <code>null</code> устанавливает <code>Name</code> в <code>nil</code>, а <code>&quot;&quot;</code> даёт указатель на пустую строку. Приложение возвращает <code>required</code> во всех трёх случаях. Для файла вместо строкового читателя можно передать открытый файл и закрыть его после чтения.</p>
+<h2>Разобрать и проверить конфигурацию</h2>
+<p>Первый <code>Decode</code> заполняет структуру. В обычном режиме неизвестный ключ <code>nmae</code> пропускается, хотя соседнее правильное имя принято. При <code>DisallowUnknownFields</code> тот же вход даёт ошибку. После успешного первого разбора второй <code>Decode</code> должен вернуть <code>io.EOF</code>: пробелы допустимы, а второе значение либо повреждённый хвост отклоняются. Только затем приложение проверяет обязательное имя. При ошибке частично заполненную структуру использовать нельзя.</p>
+<p>Полный исходник <a href="labs/input-contracts/jsoncheck/main.go">main.go</a>:</p><pre><code>package main
+
+import (
+	&quot;encoding/json&quot;
+	&quot;errors&quot;
+	&quot;fmt&quot;
+	&quot;io&quot;
+	&quot;strings&quot;
+)
+
+type config struct {
+	Name *string `json:&quot;name&quot;`
+}
+
+var errMissing = errors.New(&quot;name is required&quot;)
+var errExtra = errors.New(&quot;additional JSON value&quot;)
+
+func readConfig(input string, strict bool) (config, error) {
+	var c config
+	d := json.NewDecoder(strings.NewReader(input))
+	if strict {
+		d.DisallowUnknownFields()
+	}
+	if err := d.Decode(&amp;c); err != nil {
+		return c, fmt.Errorf(&quot;decode: %w&quot;, err)
+	}
+	var extra json.RawMessage
+	if err := d.Decode(&amp;extra); err != io.EOF {
+		if err == nil {
+			return c, errExtra
+		}
+		return c, fmt.Errorf(&quot;trailing input: %w&quot;, err)
+	}
+	if c.Name == nil || *c.Name == &quot;&quot; {
+		return c, errMissing
+	}
+	return c, nil
+}
+
+func category(err error) string {
+	switch {
+	case err == nil:
+		return &quot;ok&quot;
+	case errors.Is(err, errMissing):
+		return &quot;required&quot;
+	case errors.Is(err, errExtra):
+		return &quot;extra&quot;
+	default:
+		return &quot;invalid&quot;
+	}
+}
+func main() {
+	cases := []struct {
+		name, input string
+		strict      bool
+	}{
+		{&quot;valid&quot;, `{&quot;name&quot;:&quot;atlas&quot;}`, true},
+		{&quot;typo ordinary&quot;, `{&quot;name&quot;:&quot;atlas&quot;,&quot;nmae&quot;:&quot;wrong&quot;}`, false},
+		{&quot;typo strict&quot;, `{&quot;name&quot;:&quot;atlas&quot;,&quot;nmae&quot;:&quot;wrong&quot;}`, true},
+		{&quot;missing&quot;, `{}`, true},
+		{&quot;second&quot;, `{&quot;name&quot;:&quot;atlas&quot;} {&quot;name&quot;:&quot;other&quot;}`, true},
+	}
+	for _, tc := range cases {
+		c, err := readConfig(tc.input, tc.strict)
+		name := &quot;-&quot;
+		if err == nil {
+			name = *c.Name
+		}
+		fmt.Printf(&quot;%s: %s name=%s\n&quot;, tc.name, category(err), name)
+	}
+}
+</code></pre>
+<p>Из корня распакованной книги выполните блок с Go 1.27.3 в <code>PATH</code> и правом создавать временные файлы. Сеть и внешние модули не нужны; созданный временный каталог после опыта можно удалить.</p><pre><code>(
+  set -e
+  cd go/labs/input-contracts/jsoncheck
+  lab=$(mktemp -d)
+  mkdir &quot;$lab/cache&quot; &quot;$lab/tmp&quot;
+  export GOCACHE=&quot;$lab/cache&quot; TMPDIR=&quot;$lab/tmp&quot; GOTMPDIR=&quot;$lab/tmp&quot;
+  export GOENV=off GOWORK=off GO111MODULE=off GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off CGO_ENABLED=0
+  go version
+  go run .
+  go test -count=1 -v
+)</code></pre>
+<p>Точный stdout программы до вывода теста:</p><pre><code>valid: ok name=atlas
+typo ordinary: ok name=atlas
+typo strict: invalid name=-
+missing: required name=-
+second: extra name=-</code></pre>
+<p>Категории задаёт сам пример: <code>invalid</code> объединяет ошибки декодирования и повреждённого хвоста, <code>required</code> — собственное правило имени, <code>extra</code> — ещё одно корректное JSON-значение. Тест сравнивает категории, а не текст диагностик стандартной библиотеки. Он дополнительно проверяет неверный тип, <code>null</code>, пустую строку и некорректный хвост.</p>
+<p><a href="https://pkg.go.dev/encoding/json#Decoder.DisallowUnknownFields">Контракт DisallowUnknownFields</a> действует при декодировании объекта в структуру: ключ должен соответствовать экспортируемому, не игнорируемому полю. Сопоставление учитывает теги и допускает совпадение без учёта регистра. Эта настройка не требует присутствия поля, не проверяет смысл значений и не запрещает повторные ключи; она не превращает карту произвольных ключей в закрытую схему. Для других типов и собственных методов декодирования нужны свои правила. Первый <code>Decode</code> читает одно значение, поэтому отдельная проверка конца потока необходима.</p>
+<p>Запустите пример на странице и посмотрите, как меняется результат для разных входов. Затем измените проверку имени и нажмите «Проверить».</p>
+<div data-playground="go" data-playground-format="single" data-playground-tests="TestConfig">
+<pre><code>package main
+
+import (
+	&quot;encoding/json&quot;
+	&quot;errors&quot;
+	&quot;fmt&quot;
+	&quot;io&quot;
+	&quot;strings&quot;
+)
+
+type config struct {
+	Name *string `json:&quot;name&quot;`
+}
+
+var errMissing = errors.New(&quot;name is required&quot;)
+var errExtra = errors.New(&quot;additional JSON value&quot;)
+
+func readConfig(input string, strict bool) (config, error) {
+	var c config
+	d := json.NewDecoder(strings.NewReader(input))
+	if strict {
+		d.DisallowUnknownFields()
+	}
+	if err := d.Decode(&amp;c); err != nil {
+		return c, fmt.Errorf(&quot;decode: %w&quot;, err)
+	}
+	var extra json.RawMessage
+	if err := d.Decode(&amp;extra); err != io.EOF {
+		if err == nil {
+			return c, errExtra
+		}
+		return c, fmt.Errorf(&quot;trailing input: %w&quot;, err)
+	}
+	if c.Name == nil || *c.Name == &quot;&quot; {
+		return c, errMissing
+	}
+	return c, nil
+}
+
+func category(err error) string {
+	switch {
+	case err == nil:
+		return &quot;ok&quot;
+	case errors.Is(err, errMissing):
+		return &quot;required&quot;
+	case errors.Is(err, errExtra):
+		return &quot;extra&quot;
+	default:
+		return &quot;invalid&quot;
+	}
+}
+func main() {
+	cases := []struct {
+		name, input string
+		strict      bool
+	}{
+		{&quot;valid&quot;, `{&quot;name&quot;:&quot;atlas&quot;}`, true},
+		{&quot;typo ordinary&quot;, `{&quot;name&quot;:&quot;atlas&quot;,&quot;nmae&quot;:&quot;wrong&quot;}`, false},
+		{&quot;typo strict&quot;, `{&quot;name&quot;:&quot;atlas&quot;,&quot;nmae&quot;:&quot;wrong&quot;}`, true},
+		{&quot;missing&quot;, `{}`, true},
+		{&quot;second&quot;, `{&quot;name&quot;:&quot;atlas&quot;} {&quot;name&quot;:&quot;other&quot;}`, true},
+	}
+	for _, tc := range cases {
+		c, err := readConfig(tc.input, tc.strict)
+		name := &quot;-&quot;
+		if err == nil {
+			name = *c.Name
+		}
+		fmt.Printf(&quot;%s: %s name=%s\n&quot;, tc.name, category(err), name)
+	}
+}
+</code></pre>
+<template><pre><code>package main
+import &quot;testing&quot;
+func TestConfig(t *testing.T) {
+ for _, c := range []struct{ input, want string }{
+  {`{&quot;name&quot;:&quot;atlas&quot;}`, &quot;ok&quot;}, {`{}`, &quot;required&quot;}, {`{&quot;name&quot;:&quot;&quot;}`, &quot;required&quot;}, {`{&quot;name&quot;:null}`, &quot;required&quot;},
+  {`{&quot;name&quot;:&quot;atlas&quot;} {&quot;name&quot;:&quot;other&quot;}`, &quot;extra&quot;}, {`{&quot;name&quot;:&quot;atlas&quot;,&quot;nmae&quot;:&quot;wrong&quot;}`, &quot;invalid&quot;},
+ } { _, err := readConfig(c.input, true); if got := category(err); got != c.want { t.Errorf(&quot;%s: got %s; want %s&quot;, c.input, got, c.want) } }
+}
+</code></pre></template>
+</div>
+<h2>Попробуйте самостоятельно</h2>
+<p>В копии примера замените вход <code>second</code> на <code>{"name":"atlas"} true</code>, затем на <code>{"name":"atlas"} !</code>. Предскажите категории и запустите программу: первое дополнение — ещё одно значение (<code>extra</code>), второе — неверный хвост (<code>invalid</code>). Добавьте эти случаи в тест, затем верните исходники.</p>

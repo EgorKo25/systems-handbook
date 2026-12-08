@@ -145,6 +145,11 @@
       "slug": "ceph",
       "title": "Ceph",
       "build": "managed"
+    },
+    {
+      "slug": "rust",
+      "title": "Rust",
+      "build": "managed"
     }
   ],
   "reading_order": [
@@ -176,6 +181,7 @@
     "kubernetes",
     "helm",
     "argocd",
-    "practicum"
+    "practicum",
+    "rust"
   ]
 }

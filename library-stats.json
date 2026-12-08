@@ -230,5 +230,13 @@
     "words": 32339,
     "chapters": 28,
     "terms": 46
+  },
+  {
+    "slug": "rust",
+    "title": "Rust: первая программа",
+    "volume": "XXX",
+    "words": 979,
+    "chapters": 3,
+    "terms": 0
   }
 ]
